@@ -3750,6 +3750,12 @@ window.mgSupabaseClient = client;
     document.getElementById("navJobs").addEventListener("click",()=>dashboardView(true));
     document.getElementById("navRoute").addEventListener("click",openSuggestedRouteModal);
     document.getElementById("navMore").addEventListener("click",()=>document.getElementById("mgMenuButton")?.click());
+    // Allow the other driver pages to open the Jobs view or suggested route directly.
+    const requestedView = location.hash;
+    if (requestedView === "#jobs") dashboardView(true);
+    if (requestedView === "#route" || requestedView === "#jobs") {
+      history.replaceState(null, "", location.pathname + location.search);
+    }
     // Use normal document scrolling and browser-native refresh on this dashboard.
     window.__mgPullToRefreshReady=true;
 
@@ -3778,6 +3784,7 @@ window.mgSupabaseClient = client;
       if (validDriver) {
         startCountdownTimer();
         await loadJobs();
+        if (requestedView === "#route") openSuggestedRouteModal();
       }
     })();
   </script>
