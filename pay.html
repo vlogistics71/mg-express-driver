@@ -390,7 +390,7 @@ body.mg-driver-pay>main>.notice{margin:12px 0 0;padding:0 8px;font-size:11px;lin
 
     <section class="panel">
       <div class="panel-heading">
-        <h2>This Week’s Jobs</h2>
+        <h2>Completed Today</h2>
 
         <button
           class="refresh-button"
@@ -403,13 +403,13 @@ body.mg-driver-pay>main>.notice{margin:12px 0 0;padding:0 8px;font-size:11px;lin
 
       <div id="payJobs" class="pay-list">
         <div class="empty">
-          Loading this week’s completed jobs...
+          Loading today’s completed jobs...
         </div>
       </div>
     </section>
 
     <div class="notice">
-      Only the current Monday–Sunday pay period is shown.
+      Only today’s completed jobs are listed. Weekly earnings cover Monday–Sunday.
       Previous weeks remain available to MG Express Dispatch.
     </div>
   </main>
@@ -434,7 +434,7 @@ body.mg-driver-pay>main>.notice{margin:12px 0 0;padding:0 8px;font-size:11px;lin
 
     let driver = null;
     let deliveredJobs = [];
-    let weeklyJobs = [];
+    let todayJobs = [];
 
     function escapeHtml(value) {
       const div = document.createElement("div");
@@ -452,94 +452,70 @@ body.mg-driver-pay>main>.notice{margin:12px 0 0;padding:0 8px;font-size:11px;lin
       );
     }
 
-    function beginningOfToday() {
-      const date = new Date();
-      date.setHours(0, 0, 0, 0);
-      return date;
+    // Use Colorado calendar dates, not the device timezone or job creation date.
+    function denverDayKey(date) {
+      if (!Number.isFinite(date.getTime())) return "";
+      const parts = new Intl.DateTimeFormat("en-US", {
+        timeZone:"America/Denver",year:"numeric",month:"2-digit",day:"2-digit"
+      }).formatToParts(date);
+      const get = type => parts.find(p=>p.type===type)?.value;
+      return get("year")+"-"+get("month")+"-"+get("day");
     }
-
-    function beginningOfWeek() {
-      const date = beginningOfToday();
-      const day = date.getDay();
-      const difference = day === 0 ? 6 : day - 1;
-      date.setDate(date.getDate() - difference);
-      return date;
+    function payPeriod(now = new Date()) {
+      const today = denverDayKey(now);
+      const monday = new Date(today+"T12:00:00Z");
+      monday.setUTCDate(monday.getUTCDate()-((monday.getUTCDay()+6)%7));
+      const sunday = new Date(monday);
+      sunday.setUTCDate(sunday.getUTCDate()+6);
+      return {today, monday:monday.toISOString().slice(0,10), sunday:sunday.toISOString().slice(0,10), now};
     }
-
-    function jobCompletedDate(job) {
-      return new Date(
-        job.completed_at ||
-        job.created_at
-      );
+    function earnedJobs(rows, period) {
+      return rows.filter(job=>{
+        const status=String(job.status||"").toLowerCase();
+        const workflow=String(job.driver_workflow_status||"").toLowerCase();
+        const completed=new Date(job.completed_at||"");
+        return !["cancelled","canceled"].includes(status) &&
+          (status==="delivered"||workflow==="delivered") &&
+          String(job.driver_acceptance_status||"").toLowerCase()!=="rejected" &&
+          Number.isFinite(completed.getTime()) && completed<=period.now;
+      });
     }
-
-    function formatDate(date) {
-      return new Intl.DateTimeFormat(
-        "en-US",
-        {
-          weekday: "short",
-          month: "short",
-          day: "numeric"
-        }
-      ).format(date);
+    function earningsFor(rows, now = new Date()) {
+      const period=payPeriod(now);
+      const delivered=earnedJobs(rows,period);
+      const daily=delivered.filter(job=>denverDayKey(new Date(job.completed_at))===period.today);
+      const weekly=delivered.filter(job=>{
+        const key=denverDayKey(new Date(job.completed_at));
+        return key>=period.monday&&key<=period.sunday;
+      });
+      const total=items=>items.reduce((sum,job)=>sum+Math.round(Number(job.driver_pay||0)*100),0)/100;
+      return {period,daily,weekly,todayTotal:total(daily),weekTotal:total(weekly)};
     }
-
+    function jobCompletedDate(job) { return new Date(job.completed_at); }
+    function formatDate(key) {
+      return new Intl.DateTimeFormat("en-US",{timeZone:"UTC",weekday:"short",month:"short",day:"numeric"}).format(new Date(key+"T12:00:00Z"));
+    }
     function formatDateTime(date) {
-      return new Intl.DateTimeFormat(
-        "en-US",
-        {
-          weekday: "short",
-          month: "short",
-          day: "numeric",
-          hour: "numeric",
-          minute: "2-digit"
-        }
-      ).format(date);
+      return new Intl.DateTimeFormat("en-US",{timeZone:"America/Denver",weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}).format(date);
     }
-
     function updateSummary() {
-      const totalSince = start =>
-        deliveredJobs
-          .filter(job => jobCompletedDate(job) >= start)
-          .reduce(
-            (total, job) => total + Number(job.driver_pay || 0),
-            0
-          );
-
-      const todayTotal = totalSince(beginningOfToday());
-      const weekTotal = totalSince(beginningOfWeek());
-
-      document
-        .getElementById("todayPay")
-        .textContent = money(todayTotal);
-
-      document
-        .getElementById("weekPay")
-        .textContent = money(weekTotal);
-
-      document
-        .getElementById("todayDate")
-        .textContent = formatDate(new Date());
-
-      const weekStart = beginningOfWeek();
-      const weekEnd = new Date(weekStart);
-      weekEnd.setDate(weekEnd.getDate() + 6);
-
-      document
-        .getElementById("weekDates")
-        .textContent =
-          `${formatDate(weekStart)} – ${formatDate(weekEnd)}`;
+      const totals=earningsFor(deliveredJobs);
+      todayJobs=totals.daily.sort((a,b)=>jobCompletedDate(b)-jobCompletedDate(a));
+      document.getElementById("todayPay").textContent=money(totals.todayTotal);
+      document.getElementById("weekPay").textContent=money(totals.weekTotal);
+      document.getElementById("todayDate").textContent=formatDate(totals.period.today);
+      document.getElementById("weekDates").textContent=formatDate(totals.period.monday)+" – "+formatDate(totals.period.sunday);
     }
 
     function renderJobs() {
       updateSummary();
 
-      if (!weeklyJobs.length) {
+      if (!todayJobs.length) {
         payJobs.innerHTML = `
           <div class="empty">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2"/><path d="m7 13 3 3 7-7"/></svg>
-            <strong>No completed deliveries yet</strong>
-            Your completed jobs will appear here.
+            <strong>No completed deliveries today</strong>
+            Today's completed jobs will appear here.
           </div>
         `;
 
@@ -547,7 +523,7 @@ body.mg-driver-pay>main>.notice{margin:12px 0 0;padding:0 8px;font-size:11px;lin
       }
 
       payJobs.innerHTML =
-        weeklyJobs.map(job => {
+        todayJobs.map(job => {
           const completed =
             jobCompletedDate(job);
 
@@ -666,57 +642,13 @@ body.mg-driver-pay>main>.notice{margin:12px 0 0;padding:0 8px;font-size:11px;lin
     async function loadPay() {
       payJobs.innerHTML = `
         <div class="empty">
-          Loading this week’s completed jobs...
+          Loading today’s completed jobs...
         </div>
       `;
 
-      const result = await client
-        .from("quotes")
-        .select(`
-          id,
-          job_number,
-          customer_name,
-          pickup_address,
-          delivery_address,
-          driver_pay,
-          status,
-          assigned_driver_id,
-          completed_at,
-          created_at
-        `)
-        .eq(
-          "assigned_driver_id",
-          driver.id
-        )
-        .order(
-          "created_at",
-          {
-            ascending: false
-          }
-        );
-
-      if (result.error) {
-        throw result.error;
-      }
-
-      deliveredJobs = (result.data || []).filter(job => {
-        return String(job.status || "").toLowerCase() === "delivered";
-      });
-
-      const weekStart = beginningOfWeek();
-
-      weeklyJobs = deliveredJobs
-        .filter(job => {
-          const completed =
-            jobCompletedDate(job);
-
-          return (
-            !Number.isNaN(completed.getTime()) &&
-            completed >= weekStart
-          );
-        })
-        .sort((left, right) => jobCompletedDate(right) - jobCompletedDate(left));
-
+      const result = await client.rpc("driver_portal_jobs");
+      if (result.error) throw result.error;
+      deliveredJobs = Array.isArray(result.data) ? result.data : [];
       renderJobs();
     }
 
