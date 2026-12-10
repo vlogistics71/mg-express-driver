@@ -1489,30 +1489,45 @@ window.mgSupabaseClient = client;
       });
     }
 
-    function beginningOfToday() {
-      const date = new Date();
-      date.setHours(0, 0, 0, 0);
-      return date;
+    // Use Colorado calendar dates, not the device timezone or job creation date.
+    function denverDayKey(date) {
+      if (!Number.isFinite(date.getTime())) return "";
+      const parts = new Intl.DateTimeFormat("en-US", {
+        timeZone:"America/Denver",year:"numeric",month:"2-digit",day:"2-digit"
+      }).formatToParts(date);
+      const get = type => parts.find(p=>p.type===type)?.value;
+      return get("year")+"-"+get("month")+"-"+get("day");
     }
-
-    function beginningOfWeek() {
-      const date = beginningOfToday();
-      const day = date.getDay();
-      const difference = day === 0 ? 6 : day - 1;
-      date.setDate(date.getDate() - difference);
-      return date;
+    function payPeriod(now = new Date()) {
+      const today = denverDayKey(now);
+      const monday = new Date(today+"T12:00:00Z");
+      monday.setUTCDate(monday.getUTCDate()-((monday.getUTCDay()+6)%7));
+      const sunday = new Date(monday);
+      sunday.setUTCDate(sunday.getUTCDate()+6);
+      return {today, monday:monday.toISOString().slice(0,10), sunday:sunday.toISOString().slice(0,10), now};
     }
-
-    function beginningOfMonth() {
-      const date = beginningOfToday();
-      date.setDate(1);
-      return date;
+    function earnedJobs(rows, period) {
+      return rows.filter(job=>{
+        const status=String(job.status||"").toLowerCase();
+        const workflow=String(job.driver_workflow_status||"").toLowerCase();
+        const completed=new Date(job.completed_at||"");
+        return !["cancelled","canceled"].includes(status) &&
+          (status==="delivered"||workflow==="delivered") &&
+          String(job.driver_acceptance_status||"").toLowerCase()!=="rejected" &&
+          Number.isFinite(completed.getTime()) && completed<=period.now;
+      });
     }
-
-    function completedDate(job) {
-      return new Date(job.completed_at || job.created_at);
+    function earningsFor(rows, now = new Date()) {
+      const period=payPeriod(now);
+      const delivered=earnedJobs(rows,period);
+      const daily=delivered.filter(job=>denverDayKey(new Date(job.completed_at))===period.today);
+      const weekly=delivered.filter(job=>{
+        const key=denverDayKey(new Date(job.completed_at));
+        return key>=period.monday&&key<=period.sunday;
+      });
+      const total=items=>items.reduce((sum,job)=>sum+Math.round(Number(job.driver_pay||0)*100),0)/100;
+      return {period,daily,weekly,todayTotal:total(daily),weekTotal:total(weekly)};
     }
-
     function firstName(value) {
       const fullName = String(value || "").trim();
       if (!fullName) return "";
@@ -1527,23 +1542,10 @@ window.mgSupabaseClient = client;
     }
 
     function updateEarnings() {
-      const delivered = jobs.filter(job => job.status === "delivered");
-
-      const totalSince = start =>
-        delivered
-          .filter(job => completedDate(job) >= start)
-          .reduce((sum, job) => sum + Number(job.driver_pay || 0), 0);
-
-      document.getElementById("todayEarnings").textContent =
-        money(totalSince(beginningOfToday()));
-
-      document.getElementById("weekEarnings").textContent =
-        money(totalSince(beginningOfWeek()));
-
-      document.getElementById("activeCount").textContent =
-        jobs.filter(job =>
-          !["delivered", "cancelled"].includes(job.status)
-        ).length;
+      const totals=earningsFor(jobs);
+      document.getElementById("todayEarnings").textContent=money(totals.todayTotal);
+      document.getElementById("weekEarnings").textContent=money(totals.weekTotal);
+      document.getElementById("activeCount").textContent=activeJobsSorted().length;
     }
 
     function mapLink(address) {
