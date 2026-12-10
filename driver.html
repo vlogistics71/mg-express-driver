@@ -1300,8 +1300,8 @@ body.mg-driver-jobs #jobModal #jobModalContent.mg-single-details .modal-status-r
 body.mg-driver-jobs #jobModal .mg-single-details .modal-status-row .status,body.mg-driver-jobs #jobModal .mg-single-details .modal-status-row .category-badge,body.mg-driver-jobs #jobModal .mg-single-details .modal-status-row .return-badge{font-size:10px;padding:4px 7px}
 body.mg-driver-jobs #jobModal .mg-single-details .mg-detail-mobile-pay{display:block;margin-left:auto;color:#087455;font-size:22px;font-weight:900;line-height:1.1;white-space:nowrap}
 body.mg-driver-jobs #jobModal .mg-single-details .mg-detail-mobile-pay small{display:block;font-size:9px;color:#68756f;font-weight:700;text-align:right;margin-bottom:3px}
-body.mg-driver-jobs #jobModal #jobModalContent.mg-single-details .detail-summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:5px}
-body.mg-driver-jobs #jobModal #jobModalContent.mg-single-details .detail-summary-grid[id^="jobCountdownWrap-"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+body.mg-driver-jobs #jobModal #jobModalContent.mg-single-details .detail-summary-grid{display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px;margin-top:5px}
+body.mg-driver-jobs #jobModal #jobModalContent.mg-single-details .detail-summary-grid[id^="jobCountdownWrap-"]{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:row}
 body.mg-driver-jobs #jobModal #jobModalContent.mg-single-details .detail-summary-grid[hidden]{display:none!important}
 body.mg-driver-jobs #jobModal #jobModalContent.mg-single-details .detail-summary-item{background:#fff;border:1px solid #dfe8e4;border-radius:10px;min-height:0;padding:7px 8px}
 body.mg-driver-jobs #jobModal .mg-single-details .detail-summary-item:has(.modal-pay){display:none}
@@ -1759,9 +1759,17 @@ window.mgSupabaseClient = client;
 
       const hoursLeft = Math.floor(remainingMinutes / 60);
       const minutesLeft = remainingMinutes % 60;
+      const overdueDays = Math.floor(absoluteMinutes / 1440);
+      const overdueHours = Math.floor((absoluteMinutes % 1440) / 60);
+      const overdueMinutes = absoluteMinutes % 60;
+      const overdueDuration = overdueDays
+        ? `${overdueDays}d ${overdueHours}h`
+        : overdueHours
+          ? `${overdueHours}h ${overdueMinutes}m`
+          : `${overdueMinutes} min`;
       const leftLabel =
         deltaMs < 0
-          ? `OVERDUE • ${absoluteMinutes} min`
+          ? `Overdue · ${overdueDuration}`
           : `${hoursLeft ? `${hoursLeft} hr ` : ""}${minutesLeft} min left`.trim();
 
       return {
