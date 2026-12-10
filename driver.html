@@ -3178,12 +3178,15 @@ window.mgSupabaseClient = client;
             ${showDeliveryProof ? `
               <div class="pod-field">
                 <label>
-                  POD - Received By
+                  POD - Received By (Required)
                   <input
                     id="podRecipientModal-${job.id}"
                     type="text"
                     value=""
-                    placeholder="John Smith"
+                    placeholder="Name"
+                    required
+                    maxlength="200"
+                    autocomplete="off"
                   >
                 </label>
               </div>
@@ -3833,6 +3836,11 @@ window.mgSupabaseClient = client;
 
       const recipientInput = document.getElementById("podRecipientModal-" + jobId);
       const recipientName = String(recipientInput?.value || "").trim();
+      if (!recipientName) {
+        showJobMessage(jobId, "Enter the recipient name before completing delivery.", "error");
+        if (recipientInput) { recipientInput.focus(); recipientInput.reportValidity(); }
+        return;
+      }
       if (!["picked_up","driving_to_delivery","arrived_at_delivery"].includes(workflowState(selectedJob))) {
         showJobMessage(jobId, "Complete pickup before completing delivery.", "error");
         return;
@@ -3856,9 +3864,7 @@ window.mgSupabaseClient = client;
         changes.driver_workflow_status = workflowStatusForDatabase("delivered");
       }
 
-      if (recipientName.length > 0) {
-        changes[podField] = recipientName;
-      }
+      changes[podField] = recipientName;
 
       const result = await updateDriverJobRecord(
         selectedJob.id,
