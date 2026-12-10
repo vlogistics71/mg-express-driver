@@ -274,6 +274,55 @@
     }
   </style>
   <link rel="stylesheet" href="/driver-compact-mobile.css?v=20261113-driver-one-screen">
+<style id="mg-pay-v2">
+.driver-bottom-nav,.mobile-pay-subtitle,.mobile-refresh,.mobile-route-details{display:none}
+@media(max-width:720px){
+body.mg-driver-pay{display:block;height:auto;min-height:100dvh;overflow:visible;background:#f4f7f6}
+body.mg-driver-pay.mg-menu-open{overflow:hidden}
+body.mg-driver-pay>.topbar{position:relative;min-height:0;padding:15px 14px 11px;background:transparent;color:#064f3b;gap:8px}
+body.mg-driver-pay .topbar .brand{font-size:clamp(18px,5vw,22px);letter-spacing:-.035em}
+body.mg-driver-pay .topbar .brand span{color:inherit}
+body.mg-driver-pay .topbar .desktop-driver-word,body.mg-driver-pay .topbar .brand-subtitle,body.mg-driver-pay .topbar .mg-menu-button{display:none!important}
+.mobile-pay-subtitle{display:block;color:#68756f;font-size:12px;font-weight:600;margin-top:5px}
+body.mg-driver-pay>main.container{display:block;width:100%;height:auto;overflow:visible;padding:7px 12px calc(83px + env(safe-area-inset-bottom));margin:0 auto}
+body.mg-driver-pay>main>.eyebrow{display:none}
+body.mg-driver-pay>main>h1{font-size:21px;letter-spacing:-.03em;margin:0 0 12px}
+body.mg-driver-pay>main>.pay-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:0 0 19px}
+body.mg-driver-pay .summary-card{display:flex;flex-direction:column;min-height:94px;padding:11px;border:1px solid #dfe8e4;border-radius:12px;box-shadow:none;gap:5px}
+body.mg-driver-pay .summary-card .summary-label{order:-1;font-size:11px;font-weight:700;margin:0}
+body.mg-driver-pay .summary-card .summary-number{font-size:clamp(19px,6vw,27px);letter-spacing:-.025em;line-height:1.1}
+body.mg-driver-pay .summary-card .summary-date{font-size:10px;line-height:1.3;margin:0}
+body.mg-driver-pay>main>.panel{display:block;min-height:0;padding:0;margin:0;border:0;background:transparent;box-shadow:none;overflow:visible}
+body.mg-driver-pay .panel-heading{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:0 0 9px;padding:0 1px}
+body.mg-driver-pay .panel-heading h2{font-size:17px;letter-spacing:-.025em}
+body.mg-driver-pay .refresh-button{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;border:0;background:transparent;color:#087455;border-radius:8px;padding:7px}
+.desktop-refresh{display:none}
+.mobile-refresh{display:inline-flex}
+.mobile-refresh svg{width:18px;height:18px}
+body.mg-driver-pay #payJobs{display:grid;grid-auto-rows:auto;gap:9px;min-height:0;max-height:none;overflow:visible;padding:0;overscroll-behavior:auto}
+body.mg-driver-pay #payJobs .pay-job{padding:12px;border:1px solid #d5e4de;border-radius:14px;background:white;box-shadow:none}
+body.mg-driver-pay .pay-job-top{gap:8px}
+body.mg-driver-pay .pay-job-top>div:first-child{min-width:0}
+body.mg-driver-pay #payJobs .job-number{font-size:15px;overflow-wrap:anywhere}
+body.mg-driver-pay #payJobs .job-customer{font-size:12px;font-weight:600;color:#68756f;margin-top:5px;overflow-wrap:anywhere}
+body.mg-driver-pay #payJobs .job-date{font-size:11px;margin-top:5px;line-height:1.4}
+body.mg-driver-pay #payJobs .job-pay{font-size:18px}
+body.mg-driver-pay #payJobs .route{margin:8px 0 0;background:transparent;border-top:1px solid #dfe8e4;border-radius:0;padding:7px 0 0;font-size:12px;overflow-wrap:anywhere}
+body.mg-driver-pay .desktop-route{display:none}
+.mobile-route-details{display:block}
+.mobile-route-details summary{color:#087455;font-size:12px;font-weight:700;cursor:pointer;min-height:36px;line-height:36px}
+.mobile-route-details .route-arrow{margin:3px 0;font-size:14px}
+body.mg-driver-pay #payJobs .empty{background:transparent;border:0;padding:30px 12px 20px;font-size:13px;line-height:1.5}
+body.mg-driver-pay #payJobs .empty strong{display:block;color:#064f3b;font-size:15px;margin:8px 0 4px}
+body.mg-driver-pay #payJobs .empty svg{display:block;width:28px;height:28px;color:#91aba0;margin:auto}
+body.mg-driver-pay>main>.notice{margin:12px 0 0;padding:0 8px;font-size:11px;line-height:1.5;color:#68756f;text-align:center}
+.driver-bottom-nav{position:fixed;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));bottom:0;left:0;right:0;z-index:30;background:white;border-top:1px solid #dfe8e4;padding:5px 5px max(6px,env(safe-area-inset-bottom))}
+.driver-bottom-nav button,.driver-bottom-nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:49px;border:0;background:none;color:#68756f;font-size:11px;font-weight:700;text-decoration:none;padding:5px 0;border-radius:9px}
+.driver-bottom-nav svg{width:22px;height:22px}
+.driver-bottom-nav [aria-current="page"]{color:#087455;background:#edf7f3}
+.driver-bottom-nav :focus-visible,.refresh-button:focus-visible,.mobile-route-details summary:focus-visible{outline:2px solid #087455;outline-offset:2px}
+}
+</style>
 </head>
 
 <body class="mg-driver-workspace mg-driver-pay">
@@ -281,10 +330,11 @@
     <div class="topbar-inner">
       <div>
         <div class="brand">
-          MG <span>EXPRESS</span> DRIVER
+          MG <span>EXPRESS</span><span class="desktop-driver-word" style="color:inherit"> DRIVER</span>
         </div>
 
         <div class="brand-subtitle">Driver Dashboard</div>
+        <div class="mobile-pay-subtitle">Earnings &amp; completed deliveries</div>
       </div>
     </div>
 
@@ -343,9 +393,9 @@
         <button
           class="refresh-button"
           id="refreshButton"
-          type="button"
+          type="button" aria-label="Refresh earnings"
         >
-          Refresh
+          <span class="desktop-refresh">Refresh</span><span class="mobile-refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6"/></svg></span>
         </button>
       </div>
 
@@ -361,6 +411,13 @@
       Previous weeks remain available to MG Express Dispatch.
     </div>
   </main>
+  <nav class="driver-bottom-nav" aria-label="Driver navigation">
+    <a href="/driver.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10h-6v-6H9v6H3z"/></svg><span>Home</span></a>
+    <a href="/driver.html#jobs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 4v5h6V4M8 14h8"/></svg><span>Jobs</span></a>
+    <a href="/driver.html#route"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h7a4 4 0 0 0 0-8H9a4 4 0 0 1 0-8h7"/></svg><span>Route</span></a>
+    <a href="/pay.html" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M16 10h5v4h-5a2 2 0 0 1 0-4z"/></svg><span>Pay</span></a>
+    <button id="navMore" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>More</span></button>
+  </nav>
 
   <script>
     const client = supabase.createClient(
@@ -478,8 +535,9 @@
       if (!weeklyJobs.length) {
         payJobs.innerHTML = `
           <div class="empty">
-            No completed jobs have been recorded
-            for the current week.
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2"/><path d="m7 13 3 3 7-7"/></svg>
+            <strong>No completed deliveries yet</strong>
+            Your completed jobs will appear here.
           </div>
         `;
 
@@ -522,7 +580,7 @@
                 </div>
               </div>
 
-              <div class="route">
+              <div class="route desktop-route">
                 <strong>Pickup</strong><br>
                 ${escapeHtml(
                   job.pickup_address || ""
@@ -535,6 +593,19 @@
                   job.delivery_address || ""
                 )}
               </div>
+              <details class="route mobile-route-details"><summary>View delivery addresses</summary>
+                <strong>Pickup</strong><br>
+                ${escapeHtml(
+                  job.pickup_address || ""
+                )}
+
+                <div class="route-arrow">↓</div>
+
+                <strong>Delivery</strong><br>
+                ${escapeHtml(
+                  job.delivery_address || ""
+                )}
+              </details>
             </article>
           `;
         }).join("");
@@ -704,6 +775,9 @@
         }
       });
 
+    document.getElementById("navMore").addEventListener("click",()=>document.getElementById("mgMenuButton")?.click());
+    // The redesigned pay page uses normal document scrolling.
+    window.__mgPullToRefreshReady=true;
     startPage();
   </script>
 
