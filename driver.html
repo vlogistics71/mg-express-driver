@@ -1287,6 +1287,65 @@ body.mg-driver-jobs .toast-wrap{bottom:calc(77px + env(safe-area-inset-bottom))}
 body.mg-driver-jobs .compact-job:focus-visible,.driver-bottom-nav :focus-visible{outline:2px solid #087455;outline-offset:2px}
 }
 </style>
+
+<style id="mg-driver-single-details-v1">
+.mg-detail-mobile-pay,.mg-detail-kicker{display:none}
+.mg-detail-contact-row{display:contents}
+@media(max-width:720px){
+body.mg-driver-jobs #jobModal .job-modal-sheet:has(#jobModalContent.mg-single-details){background:#f4f7f6;padding:10px 12px max(12px,env(safe-area-inset-bottom))}
+body.mg-driver-jobs #jobModal #jobModalContent.mg-single-details{padding:2px 1px 12px;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+body.mg-driver-jobs #jobModal .mg-single-details .mg-detail-kicker{display:block;font-size:11px;color:#68756f;font-weight:700;line-height:1.3;margin:0 48px 4px 0}
+body.mg-driver-jobs #jobModal #jobModalContent.mg-single-details .modal-title{font-size:clamp(16px,4.7vw,20px);margin:0 48px 8px 0;line-height:1.2;overflow-wrap:anywhere}
+body.mg-driver-jobs #jobModal #jobModalContent.mg-single-details .modal-status-row{display:flex;align-items:center;gap:5px;margin:0 0 9px;min-height:30px}
+body.mg-driver-jobs #jobModal .mg-single-details .modal-status-row .status,body.mg-driver-jobs #jobModal .mg-single-details .modal-status-row .category-badge,body.mg-driver-jobs #jobModal .mg-single-details .modal-status-row .return-badge{font-size:10px;padding:4px 7px}
+body.mg-driver-jobs #jobModal .mg-single-details .mg-detail-mobile-pay{display:block;margin-left:auto;color:#087455;font-size:22px;font-weight:900;line-height:1.1;white-space:nowrap}
+body.mg-driver-jobs #jobModal .mg-single-details .mg-detail-mobile-pay small{display:block;font-size:9px;color:#68756f;font-weight:700;text-align:right;margin-bottom:3px}
+body.mg-driver-jobs #jobModal #jobModalContent.mg-single-details .detail-summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:5px}
+body.mg-driver-jobs #jobModal #jobModalContent.mg-single-details .detail-summary-grid[id^="jobCountdownWrap-"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+body.mg-driver-jobs #jobModal #jobModalContent.mg-single-details .detail-summary-grid[hidden]{display:none!important}
+body.mg-driver-jobs #jobModal #jobModalContent.mg-single-details .detail-summary-item{background:#fff;border:1px solid #dfe8e4;border-radius:10px;min-height:0;padding:7px 8px}
+body.mg-driver-jobs #jobModal .mg-single-details .detail-summary-item:has(.modal-pay){display:none}
+body.mg-driver-jobs #jobModal .mg-single-details .modal-label{font-size:9px;line-height:1.2;margin-bottom:3px}
+body.mg-driver-jobs #jobModal #jobModalContent.mg-single-details .detail-summary-value{font-size:12px;line-height:1.3}
+body.mg-driver-jobs #jobModal .mg-single-details .countdown-inline{white-space:normal;max-width:100%;padding:3px 5px;font-size:10px!important}
+body.mg-driver-jobs #jobModal #jobModalContent.mg-single-details .modal-section-title{font-size:14px;line-height:1.2;margin:11px 0 6px}
+body.mg-driver-jobs #jobModal .mg-single-details .route-stack{display:grid;gap:0;margin:0;background:white;border:1px solid #d5e4de;border-radius:12px;overflow:hidden}
+body.mg-driver-jobs #jobModal #jobModalContent.mg-single-details .stop-card{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:8px;row-gap:3px;align-items:center;padding:10px;border:0;border-radius:0;background:white}
+body.mg-driver-jobs #jobModal .mg-single-details .stop-heading{grid-column:1;font-size:10px;margin:0;color:#087455}
+body.mg-driver-jobs #jobModal .mg-single-details .stop-meta{grid-column:1;min-width:0;margin:0;gap:2px}
+body.mg-driver-jobs #jobModal #jobModalContent.mg-single-details .stop-line{font-size:12px;line-height:1.35;overflow-wrap:anywhere;margin:0}
+body.mg-driver-jobs #jobModal #jobModalContent.mg-single-details .stop-name{font-size:13px}
+body.mg-driver-jobs #jobModal .mg-single-details .stop-actions{grid-column:2;grid-row:1/3;margin:0;align-self:center}
+body.mg-driver-jobs #jobModal #jobModalContent.mg-single-details .stop-actions .action{min-height:44px;min-width:44px;padding:8px 10px;font-size:11px;background:#e7f5ef;border:1px solid #d5e4de;border-radius:10px;display:flex;align-items:center;justify-content:center;gap:4px}
+body.mg-driver-jobs #jobModal .mg-single-details .stop-actions .action:before{content:"↗";font-size:17px}
+body.mg-driver-jobs #jobModal .mg-single-details .modal-divider-arrow{font-size:0;line-height:0;height:1px;margin:0 10px;background:#dfe8e4}
+body.mg-driver-jobs #jobModal .mg-single-details .mg-detail-contact-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px;align-items:start}
+body.mg-driver-jobs #jobModal .mg-single-details .mg-detail-contact-row>*:only-child{grid-column:1/-1}
+body.mg-driver-jobs #jobModal .mg-single-details .mg-detail-contact-row .compact-actions{margin:0;order:-1;min-width:0}
+body.mg-driver-jobs #jobModal .mg-single-details .mg-detail-contact-row .compact-actions:empty{display:none}
+body.mg-driver-jobs #jobModal .mg-single-details .mg-detail-contact-row:has(.compact-actions:empty) .more-info{grid-column:1/-1}
+body.mg-driver-jobs #jobModal .mg-single-details .mg-detail-contact-row .more-info{margin:0;background:white;min-width:0;border-radius:10px}
+body.mg-driver-jobs #jobModal .mg-single-details .mg-detail-contact-row .more-info[open]{grid-column:1/-1}
+body.mg-driver-jobs #jobModal .mg-single-details .mg-detail-contact-row .more-info summary{min-height:44px;gap:5px;padding:8px 10px;font-size:12px}
+body.mg-driver-jobs #jobModal .mg-single-details .compact-actions .action{min-height:44px;background:white;border:1px solid #d5e4de;font-size:12px}
+body.mg-driver-jobs #jobModal #jobModalContent.mg-single-details .workflow-panel{margin-top:12px;padding:0;background:transparent;border:0;border-top:1px solid #dfe8e4;border-radius:0}
+body.mg-driver-jobs #jobModal #jobModalContent.mg-single-details .workflow-panel .modal-section-title{margin:9px 0 7px}
+body.mg-driver-jobs #jobModal #jobModalContent.mg-single-details .workflow-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin:0}
+body.mg-driver-jobs #jobModal #jobModalContent.mg-single-details .workflow-grid>.action{width:100%;min-height:44px;font-size:13px;padding:8px 10px}
+body.mg-driver-jobs #jobModal .mg-single-details .workflow-grid>.photo-button{background:#e7f5ef;color:#064f3b;border:1px solid #d5e4de}
+body.mg-driver-jobs #jobModal .mg-single-details .workflow-grid>.directions{background:white;border:1px solid #d5e4de;color:#68756f}
+body.mg-driver-jobs #jobModal .mg-single-details .workflow-grid>.photo-added{min-height:0;padding:7px;font-size:12px}
+body.mg-driver-jobs #jobModal .mg-single-details .workflow-grid>.photo-actions{margin:0;gap:6px}
+body.mg-driver-jobs #jobModal .mg-single-details[data-workflow="pending"] .workflow-grid>.photo-button,
+body.mg-driver-jobs #jobModal .mg-single-details[data-workflow="pending"] .workflow-grid>.photo-added,
+body.mg-driver-jobs #jobModal .mg-single-details[data-workflow="pending"] .workflow-grid>.photo-actions,
+body.mg-driver-jobs #jobModal .mg-single-details[data-workflow="pending"] .workflow-panel>.modal-note{display:none}
+body.mg-driver-jobs #jobModal #jobModalContent.mg-single-details .modal-note{font-size:11px;margin:6px 0;line-height:1.4}
+body.mg-driver-jobs #jobModal .mg-single-details .pod-field{margin:0 0 8px}
+body.mg-driver-jobs #jobModal .mg-single-details .pod-field input{min-height:44px;font-size:16px}
+body.mg-driver-jobs #jobModal .mg-single-details .action:focus-visible,body.mg-driver-jobs #jobModal .mg-single-details summary:focus-visible{outline:2px solid #087455;outline-offset:2px}
+}
+</style>
 </head>
 
 <body class="mg-driver-workspace mg-driver-jobs">
@@ -2666,12 +2725,6 @@ window.mgSupabaseClient = client;
     }
     function openDashboardJob(jobId, nextStep) {
       openJobDetails(jobId);
-      if (!nextStep || !window.matchMedia("(max-width:720px)").matches) return;
-      queueMicrotask(() => {
-        if (!jobModal.hidden && jobModal.querySelector(".mg-detail-steps")) {
-          jobModal.querySelector(".mg-driver-tab-list button:last-child")?.click();
-        }
-      });
     }
     function compactJobCard(job) {
       const countdown = countdownInfo(job);
@@ -2815,6 +2868,8 @@ window.mgSupabaseClient = client;
     }
 
     async function renderProcessServeDetailsModal(job) {
+      jobModalContent.classList.remove("mg-single-details");
+      delete jobModalContent.dataset.workflow;
       jobModalContent.innerHTML = '<div class="empty">Loading Process Serve…</div>';
       processServeCoords = null;
       const [serveResult, attemptsResult, documentsResult] = await Promise.all([
@@ -2958,6 +3013,9 @@ window.mgSupabaseClient = client;
 
     function renderJobDetailsModal(job) {
       const state = workflowState(job);
+      jobModalContent.classList.add("mg-single-details");
+      jobModalContent.dataset.workflow = state;
+      const previousRecipient = document.getElementById("podRecipientModal-" + job.id)?.value || "";
       const showDeliveryProof = state === "arrived_at_delivery";
       const countdown = countdownInfo(job);
       const customerPhone = fieldValue(job, ["customer_phone", "phone", "customer_phone_number"]);
@@ -2972,6 +3030,7 @@ window.mgSupabaseClient = client;
       ].filter(Boolean).join("");
 
       jobModalContent.innerHTML = `
+        <div class="mg-detail-kicker">Delivery Details</div>
         <h3 id="jobModalTitle" class="modal-title">${escapeHtml(job.job_number)}</h3>
 
         <div class="modal-status-row">
@@ -2980,6 +3039,7 @@ window.mgSupabaseClient = client;
           ${isReturnRequired(job)
             ? '<div class="return-badge">Return Required</div>'
             : ""}
+          <div class="mg-detail-mobile-pay"><small>Driver Pay</small>${money(job.driver_pay)}</div>
         </div>
 
         <div class="detail-summary-grid">${summaryGrid}</div>
@@ -3003,15 +3063,17 @@ window.mgSupabaseClient = client;
           ${renderStopCard(job, "delivery", "Delivery")}
         </div>
 
+        <div class="mg-detail-contact-row">
         ${renderMoreInfo(job)}
 
         <div class="compact-actions">
           ${customerPhone ? `<button class="action directions" type="button" onclick="window.location.href='tel:${escapeHtml(customerPhone)}'">Call Customer</button>` : ""}
         </div>
+        </div>
 
         ${state !== "delivered" ? `
           <div class="workflow-panel">
-            <div class="modal-section-title">Workflow</div>
+            <div class="modal-section-title">Job Actions</div>
             ${showDeliveryProof ? `
               <div class="pod-field">
                 <label>
@@ -3040,6 +3102,8 @@ window.mgSupabaseClient = client;
 
         <div id="message-${job.id}"></div>
       `;
+      const recipient = document.getElementById("podRecipientModal-" + job.id);
+      if (recipient) recipient.value = previousRecipient;
     }
 
     function openJobDetails(jobId) {
@@ -3050,12 +3114,14 @@ window.mgSupabaseClient = client;
         jobModalContent.innerHTML = "";
       }
 
+      const switchingJob = selectedJobId !== jobId || jobModal.hidden;
       selectedJobId = jobId;
       selectedJob = job;
       if (isProcessServeJob(job)) renderProcessServeDetailsModal(job);
       else renderJobDetailsModal(job);
       jobModal.hidden = false;
       document.body.classList.add("modal-open");
+      if (switchingJob) jobModalContent.scrollTop = 0;
     }
 
     window.openJobDetails = openJobDetails;
@@ -3068,6 +3134,8 @@ window.mgSupabaseClient = client;
       jobModal.hidden = true;
       document.body.classList.remove("modal-open");
       jobModalContent.innerHTML = "";
+      jobModalContent.classList.remove("mg-single-details");
+      delete jobModalContent.dataset.workflow;
     }
 
     function setModalBusy(isBusy) {
@@ -3795,6 +3863,6 @@ window.mgSupabaseClient = client;
       }
     })();
   </script>
-<script src="/driver-compact-details.js?v=20261113-steps"></script>
+<!-- Regular delivery details now use a single page; no step navigation script. -->
   <script src="/menu.js?v=20261113-pullrefresh-v1"></script></body>
 </html>
