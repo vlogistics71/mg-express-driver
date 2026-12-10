@@ -1382,6 +1382,34 @@ body.mg-driver-jobs #jobModal #jobModalContent.mg-single-details .compact-action
 body.mg-driver-jobs #jobModal #jobModalContent.mg-single-details .countdown-inline{font-size:11px!important}
 }
 </style>
+
+<style id="mg-driver-flat-details-v3">
+/* Mobile regular delivery details only. Remove this override to restore slim cards. */
+@media(max-width:720px){
+body.mg-driver-jobs #jobModal #jobModalContent.mg-single-details .mg-slim-summary{gap:0 14px;margin-top:5px;border-top:1px solid #d5e4de}
+body.mg-driver-jobs #jobModal #jobModalContent.mg-single-details .detail-summary-item{background:transparent;border:0;border-bottom:1px solid #d5e4de;border-radius:0;box-shadow:none;padding:7px 0;min-height:36px;gap:7px}
+body.mg-driver-jobs #jobModal #jobModalContent.mg-single-details .detail-summary-item .modal-label{font-size:12px;color:#68756f}
+body.mg-driver-jobs #jobModal #jobModalContent.mg-single-details .detail-summary-item .detail-summary-value{font-size:13px}
+body.mg-driver-jobs #jobModal #jobModalContent.mg-single-details .mg-slim-schedule{background:transparent;border:0;border-radius:0;box-shadow:none;padding:0;margin-top:3px}
+body.mg-driver-jobs #jobModal #jobModalContent.mg-single-details .mg-schedule-row{padding:8px 0;border-bottom:1px solid #d5e4de}
+body.mg-driver-jobs #jobModal #jobModalContent.mg-single-details .mg-schedule-row+.mg-schedule-row{border-top:0}
+body.mg-driver-jobs #jobModal #jobModalContent.mg-single-details .mg-schedule-row .modal-label{font-size:12px}
+body.mg-driver-jobs #jobModal #jobModalContent.mg-single-details .mg-schedule-row strong{font-size:13px}
+body.mg-driver-jobs #jobModal #jobModalContent.mg-single-details .detail-summary-grid[id^="jobCountdownWrap-"]{gap:0 14px;margin-top:0}
+body.mg-driver-jobs #jobModal #jobModalContent.mg-single-details .countdown-inline{background:transparent!important;border:0!important;padding:0;font-size:11px!important}
+body.mg-driver-jobs #jobModal #jobModalContent.mg-single-details .route-stack{gap:0}
+body.mg-driver-jobs #jobModal #jobModalContent.mg-single-details .stop-card{background:transparent;border:0;border-bottom:1px solid #d5e4de;border-radius:0;box-shadow:none;padding:9px 0}
+body.mg-driver-jobs #jobModal #jobModalContent.mg-single-details .stop-actions .action{background:#e7f5ef;border:0;border-radius:9px}
+body.mg-driver-jobs #jobModal #jobModalContent.mg-single-details .mg-detail-contact-row .more-info{background:transparent;border:0;border-radius:0}
+body.mg-driver-jobs #jobModal #jobModalContent.mg-single-details .mg-detail-contact-row .more-info summary{padding:7px 0}
+body.mg-driver-jobs #jobModal #jobModalContent.mg-single-details .mg-detail-contact-row .more-info-content{padding:8px 0}
+body.mg-driver-jobs #jobModal #jobModalContent.mg-single-details .compact-actions .action{background:transparent;border:0;border-radius:0;color:#087455;box-shadow:none}
+body.mg-driver-jobs #jobModal #jobModalContent.mg-single-details .compact-actions .action::before{content:"☎";margin-right:7px}
+body.mg-driver-jobs #jobModal #jobModalContent.mg-single-details .workflow-panel{margin-top:5px}
+body.mg-driver-jobs #jobModal #jobModalContent.mg-single-details .workflow-grid>.directions{background:transparent;border:1px solid #d5e4de}
+body.mg-driver-jobs #jobModal #jobModalContent.mg-single-details .return-details{background:transparent;border:0;border-bottom:1px solid #d5e4de;border-radius:0}
+}
+</style>
 </head>
 
 <body class="mg-driver-workspace mg-driver-jobs">
