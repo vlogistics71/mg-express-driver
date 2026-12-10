@@ -1859,15 +1859,16 @@ window.mgSupabaseClient = client;
     }
 
     function openPhotoPicker(jobId, type, buttonElement) {
+      if (modalBusy) return;
       const input = document.getElementById(type + "File-" + jobId);
-      if (!input) return;
-
-      pendingPhotoButton = buttonElement || null;
-
-      if (pendingPhotoButton) {
-        pendingPhotoButton.disabled = true;
+      if (!input) {
+        showJobMessage(jobId, "Photo picker unavailable. Reopen this job and try again.", "error");
+        return;
       }
-
+      // Do not disable the button while the native camera is open: cancel may
+      // not fire a change event, leaving the driver unable to retry.
+      pendingPhotoButton = buttonElement || null;
+      input.value = "";
       input.click();
     }
 
@@ -3192,115 +3193,79 @@ window.mgSupabaseClient = client;
       }));
     }
 
-    async function uploadPhoto(jobId, type, input) {
-      const selectedJob = getSelectedJob(jobId);
-      if (!selectedJob?.id) {
-        if (pendingPhotoButton) {
-          pendingPhotoButton.disabled = false;
-          pendingPhotoButton = null;
-        }
+    async function prepareProofJpeg(file) {
+      // Private proof storage only accepts JPEG files. Convert phone images
+      // and downscale oversized camera photos before sending.
+      if (file.type === "image/jpeg" && file.size <= 5 * 1024 * 1024) return file;
+      const url = URL.createObjectURL(file);
+      try {
+        const img = new Image();
+        await new Promise((resolve, reject) => {
+          img.onload = resolve;
+          img.onerror = () => reject(new Error("This image format could not be opened. Retake the photo using your camera in JPEG mode."));
+          img.src = url;
+        });
+        const scale = Math.min(1, 2000 / Math.max(img.naturalWidth, img.naturalHeight));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+        canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+        const ctx = canvas.getContext("2d");
+        if (!ctx) throw new Error("Photo processing is unavailable. Please try again.");
+        ctx.fillStyle = "#fff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        const jpeg = await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", 0.85));
+        if (!jpeg || jpeg.size > 10 * 1024 * 1024) throw new Error("Photo is too large. Please retake it.");
+        return jpeg;
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    }
 
+    async function uploadPhoto(jobId, type, input) {
+      if (modalBusy) return;
+      const button = pendingPhotoButton;
+      pendingPhotoButton = null;
+      const file = input.files?.[0];
+      input.value = "";
+      if (!file) return;
+      const job = getSelectedJob(jobId);
+      if (!job?.id || !["pickup", "delivery"].includes(type)) {
         showJobMessage(jobId, "Selected job could not be found.", "error");
         return;
       }
-
-      const file = input.files?.[0];
-
-      if (!file) {
-        if (pendingPhotoButton) {
-          pendingPhotoButton.disabled = false;
-          pendingPhotoButton = null;
-        }
-
-        return;
-      }
-
-      if (!file.type.startsWith("image/")) {
-        if (pendingPhotoButton) {
-          pendingPhotoButton.disabled = false;
-          pendingPhotoButton = null;
-        }
-
+      if (file.type && !file.type.startsWith("image/")) {
         showJobMessage(jobId, "Please choose an image.", "error");
         return;
       }
-
       setModalBusy(true);
-      showJobMessage(jobId, "Uploading photo…", "info");
-
-      const extension =
-        file.name.split(".").pop()?.toLowerCase() || "jpg";
-
-      const path =
-        driver.id + "/" +
-        jobId + "/" +
-        type + "-" +
-        Date.now() + "." +
-        extension;
-
-      const uploadResult = await client.storage
-        .from("delivery-photos")
-        .upload(path, file, {
+      if (button) button.disabled = true;
+      try {
+        showJobMessage(jobId, "Preparing photo…", "info");
+        showToast("Uploading photo…", "info");
+        const jpeg = await prepareProofJpeg(file);
+        const path = job.assigned_driver_id + "/" + jobId + "/" + type + "-" + Date.now() + ".jpg";
+        const uploadResult = await client.storage.from("delivery-photos").upload(path, jpeg, {
           cacheControl: "3600",
           upsert: false,
-          contentType: file.type
+          contentType: "image/jpeg"
         });
-
-      if (uploadResult.error) {
+        if (uploadResult.error) throw new Error("Photo upload failed: " + uploadResult.error.message);
+        const photoKey = type + "_photo_url";
+        const timeKey = type + "_photo_uploaded_at";
+        const updateData = { [photoKey]: path, [timeKey]: new Date().toISOString() };
+        const updateResult = await updateDriverJobRecord(job.id, updateData);
+        if (updateResult.error) throw new Error("Photo could not be linked to job: " + updateResult.error.message);
+        if (updateResult.data?.[photoKey] !== path) throw new Error("Photo save could not be confirmed. Please retry.");
+        Object.assign(job, updateData);
+        await loadJobs();
+        showJobMessage(jobId, "Photo saved. You can now complete this step.", "info");
+        showToast("Photo saved successfully", "success");
+      } catch (error) {
+        showJobMessage(jobId, (error?.message || "Photo upload failed.") + " Tap Add Photo to retry.", "error");
+      } finally {
         setModalBusy(false);
-        if (pendingPhotoButton) {
-          pendingPhotoButton.disabled = false;
-          pendingPhotoButton = null;
-        }
-
-        showJobMessage(
-          jobId,
-          uploadResult.error.message,
-          "error"
-        );
-
-        return;
-      }
-
-      const updateData = type === "pickup"
-        ? {
-            pickup_photo_url: path,
-            pickup_photo_uploaded_at: new Date().toISOString()
-          }
-        : {
-            delivery_photo_url: path,
-            delivery_photo_uploaded_at: new Date().toISOString()
-          };
-
-      const updateResult = await updateDriverJobRecord(
-        selectedJob.id,
-        updateData
-      );
-
-      if (updateResult.error) {
-        setModalBusy(false);
-        if (pendingPhotoButton) {
-          pendingPhotoButton.disabled = false;
-          pendingPhotoButton = null;
-        }
-
-        showJobMessage(
-          jobId,
-          updateResult.error.message,
-          "error"
-        );
-
-        return;
-      }
-
-      showJobMessage(jobId, "Photo uploaded successfully.", "info");
-      showToast("Photo uploaded", "success");
-      await loadJobs();
-      setModalBusy(false);
-
-      if (pendingPhotoButton) {
-        pendingPhotoButton.disabled = false;
-        pendingPhotoButton = null;
+        if (button) button.disabled = false;
       }
     }
 
@@ -3473,6 +3438,7 @@ window.mgSupabaseClient = client;
     window.markEnRouteToPickup = markEnRouteToPickup;
 
     async function markPickedUp(jobId, buttonElement) {
+      if (modalBusy) { showToast("Photo or job update in progress. Try again after it finishes.", "info"); return; }
       const selectedJob = getSelectedJob(jobId);
 
       if (!selectedJob?.id) {
@@ -3587,6 +3553,7 @@ window.mgSupabaseClient = client;
     window.markEnRouteToDelivery = markEnRouteToDelivery;
 
     async function markDelivered(jobId, buttonElement) {
+      if (modalBusy) { showToast("Photo or job update in progress. Try again after it finishes.", "info"); return; }
       const selectedJob = getSelectedJob(jobId);
 
       if (!selectedJob?.id) {
