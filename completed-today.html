@@ -327,7 +327,7 @@ body.mg-driver-completed .refresh{min-height:44px;border:0;background:transparen
     window.mgSupabaseClient = client;
 
     const DRIVER_TIME_ZONE = "America/Denver";
-    const DRIVER_DAY_CUTOFF_HOUR = 19;
+    const DRIVER_DAY_CUTOFF_HOUR = 0;
 
     const completedJobsBox = document.getElementById("completedJobs");
     const windowNote = document.getElementById("windowNote");
@@ -479,7 +479,7 @@ body.mg-driver-completed .refresh{min-height:44px;border:0;background:transparen
     function isDelivered(job) {
       const workflow = String(job.driver_workflow_status || "").toLowerCase();
       const status = String(job.status || "").toLowerCase();
-      return workflow === "delivered" || status === "delivered";
+      return !["cancelled","canceled"].includes(status) && String(job.driver_acceptance_status||"").toLowerCase() !== "rejected" && (workflow === "delivered" || status === "delivered");
     }
 
     function formatDenverDateTime(value) {
@@ -508,7 +508,7 @@ body.mg-driver-completed .refresh{min-height:44px;border:0;background:transparen
 
     function renderCompletedJobs(jobs) {
       if (!jobs.length) {
-        completedJobsBox.innerHTML = '<div class="empty">No completed jobs yet in the current driver day window.</div>';
+        completedJobsBox.innerHTML = '<div class="empty">No completed deliveries today.</div>';
         return;
       }
 
@@ -602,13 +602,9 @@ body.mg-driver-completed .refresh{min-height:44px;border:0;background:transparen
         const now = new Date();
         const windowRange = driverDayWindow(now);
 
-        windowNote.textContent = `Driver day window (Colorado): ${formatDenverDateTime(windowRange.start)} to ${formatDenverDateTime(windowRange.end)}.`;
+        windowNote.textContent = `Today (Colorado): ${formatDenverDateTime(windowRange.start)} to ${formatDenverDateTime(windowRange.end)}.`;
 
-        const result = await client
-          .from("quotes")
-          .select("*")
-          .eq("assigned_driver_id", driver.id)
-          .order("created_at", { ascending: false });
+        const result = await client.rpc("driver_portal_jobs");
 
         if (result.error) {
           throw result.error;
