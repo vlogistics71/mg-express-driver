@@ -2163,8 +2163,8 @@ window.mgSupabaseClient = client;
       }
 
       return stage === "pickup"
-        ? "A pickup photo is required before marking the job picked up."
-        : "A delivery photo is required before completing the job.";
+        ? "Pickup photo is optional."
+        : "Delivery photo is optional.";
     }
 
     function workflowStagePhotoUrl(job) {
@@ -2190,7 +2190,7 @@ window.mgSupabaseClient = client;
       if (!url) {
         return `
           <button class="action photo-button" type="button" onclick="openStagePhotoPicker('${job.id}',this)">
-            📷 Add Photo
+            📷 Add ${stage === "pickup" ? "Pickup" : "Delivery"} Photo (optional)
           </button>
         `;
       }
@@ -2614,7 +2614,8 @@ window.mgSupabaseClient = client;
         return "accepted";
       }
 
-      if (status === "en_route_to_pickup") return "driving_to_pickup";
+      if (["en_route_to_pickup","arrived_at_pickup"].includes(status)) return "driving_to_pickup";
+      if (["accepted","in_progress"].includes(status) && hasAccepted(job)) return "accepted";
       if (status === "picked_up") return "picked_up";
       if (status === "en_route_to_delivery") return "driving_to_delivery";
       if (status === "arrived_at_delivery") return "arrived_at_delivery";
@@ -2927,34 +2928,12 @@ window.mgSupabaseClient = client;
         `;
       }
 
-      if (state === "accepted") {
-        return `
-          <button class="action primary" type="button" onclick="markEnRouteToPickup('${job.id}',this)">En Route to Pickup</button>
-        `;
+      if (["accepted","driving_to_pickup"].includes(state)) {
+        return `<button class="action primary" type="button" onclick="markPickedUp('${job.id}',this)">Complete Pickup</button>`;
       }
 
-      if (state === "driving_to_pickup") {
-        return `
-          <button class="action primary" type="button" onclick="markPickedUp('${job.id}',this)">Completed Pickup</button>
-        `;
-      }
-
-      if (state === "picked_up") {
-        return `
-          <button class="action primary" type="button" onclick="markArrivedAtDelivery('${job.id}',this)">Arrived at Delivery</button>
-        `;
-      }
-
-      if (state === "driving_to_delivery") {
-        return `
-          <button class="action primary" type="button" onclick="markArrivedAtDelivery('${job.id}',this)">Arrived at Delivery</button>
-        `;
-      }
-
-      if (state === "arrived_at_delivery") {
-        return `
-          <button class="action primary" type="button" onclick="markDelivered('${job.id}',this)">Completed Delivery</button>
-        `;
+      if (["picked_up","driving_to_delivery","arrived_at_delivery"].includes(state)) {
+        return `<button class="action primary" type="button" onclick="markDelivered('${job.id}',this)">Complete Delivery</button>`;
       }
 
       if (state === "delivered") {
@@ -3134,7 +3113,7 @@ window.mgSupabaseClient = client;
       jobModalContent.classList.add("mg-single-details");
       jobModalContent.dataset.workflow = state;
       const previousRecipient = document.getElementById("podRecipientModal-" + job.id)?.value || "";
-      const showDeliveryProof = state === "arrived_at_delivery";
+      const showDeliveryProof = ["picked_up","driving_to_delivery","arrived_at_delivery"].includes(state);
       const countdown = countdownInfo(job);
       const customerPhone = fieldValue(job, ["customer_phone", "phone", "customer_phone_number"]);
       const packageType = summaryValue(job, ["package_type"]);
@@ -3753,8 +3732,8 @@ window.mgSupabaseClient = client;
         return;
       }
 
-      if (!String(selectedJob.pickup_photo_url || "").trim()) {
-        showJobMessage(jobId, "Add the required pickup photo before marking this job picked up.", "error");
+      if (!["accepted","driving_to_pickup"].includes(workflowState(selectedJob))) {
+        showJobMessage(jobId, "Accept the job before completing pickup.", "error");
         return;
       }
 
@@ -3788,24 +3767,8 @@ window.mgSupabaseClient = client;
         return;
       }
 
-      const transitResult = await updateDriverJobRecord(
-        selectedJob.id,
-        workflowUpdate("en_route_to_delivery")(selectedJob)
-      );
-
-      if (transitResult.error) {
-        setModalBusy(false);
-
-        if (buttonElement) {
-          buttonElement.disabled = false;
-        }
-
-        showJobMessage(jobId, transitResult.error.message, "error");
-        return;
-      }
-
       await loadJobs();
-      showToast("Status updated", "success");
+      showToast("Pickup completed", "success");
       setModalBusy(false);
 
       if (buttonElement) {
@@ -3870,15 +3833,8 @@ window.mgSupabaseClient = client;
 
       const recipientInput = document.getElementById("podRecipientModal-" + jobId);
       const recipientName = String(recipientInput?.value || "").trim();
-      const hasDeliveryPhoto = Boolean(String(selectedJob.delivery_photo_url || "").trim());
-
-      if (!hasDeliveryPhoto) {
-        showJobMessage(
-          jobId,
-          "Add the required delivery photo before completing this job.",
-          "error"
-        );
-
+      if (!["picked_up","driving_to_delivery","arrived_at_delivery"].includes(workflowState(selectedJob))) {
+        showJobMessage(jobId, "Complete pickup before completing delivery.", "error");
         return;
       }
 
