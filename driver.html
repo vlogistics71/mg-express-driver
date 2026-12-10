@@ -1228,15 +1228,71 @@
     }
   </style>
   <link rel="stylesheet" href="/driver-compact-mobile.css?v=20261113-driver-one-screen">
+<style id="mg-dashboard-v2">
+.mobile-greeting,.driver-availability,.mobile-pay,.mobile-cta,.driver-bottom-nav,.mobile-label{display:none}
+@media(max-width:720px){
+body.mg-driver-jobs{display:block;height:auto;min-height:100dvh;overflow:visible;background:#f4f7f6}
+body.mg-driver-jobs.modal-open,body.mg-driver-jobs.mg-menu-open{overflow:hidden}
+body.mg-driver-jobs>.topbar{position:relative;min-height:0;padding:15px 14px 11px;background:transparent;color:#064f3b;gap:8px}
+body.mg-driver-jobs .topbar .brand{font-size:clamp(18px,5vw,22px);letter-spacing:-.035em}
+body.mg-driver-jobs .topbar .brand span{color:inherit}
+body.mg-driver-jobs .topbar .desktop-driver-word,body.mg-driver-jobs .topbar .brand-subtitle,body.mg-driver-jobs .topbar .mg-menu-button{display:none!important}
+.mobile-greeting{display:block;color:#68756f;font-size:12px;font-weight:600;margin-top:5px}
+.driver-availability{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;padding:6px 9px;border-radius:99px;background:#e7f5ef;color:#087455;font-size:11px;font-weight:800}
+.driver-availability:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.driver-availability[data-state="busy"]{background:#fff2df;color:#925000}
+.driver-availability[data-state="offline"],.driver-availability[data-state="unknown"]{background:#e8eeeb;color:#596762}
+body.mg-driver-jobs>main.container{display:block;width:100%;height:auto;overflow:visible;padding:7px 12px calc(83px + env(safe-area-inset-bottom));margin:0 auto}
+body.mg-driver-jobs>main>.eyebrow,body.mg-driver-jobs>main>h1{display:none}
+body.mg-driver-jobs>main>.earnings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto;gap:7px;margin:0 0 18px}
+body.mg-driver-jobs .earning-card,body.mg-driver-jobs .earning-card:nth-child(3){grid-column:auto;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:6px;min-height:69px;padding:9px 8px;border-radius:12px;box-shadow:none}
+body.mg-driver-jobs .earning-card .earning-label,body.mg-driver-jobs .earning-card:nth-child(3) .earning-label{order:-1;font-size:10px;line-height:1.15;margin:0}
+body.mg-driver-jobs .earning-card .earning-amount{font-size:clamp(16px,4.8vw,24px);line-height:1.1;max-width:100%;overflow-wrap:anywhere}
+body.mg-driver-jobs.jobs-only>main>.earnings{display:none}
+body.mg-driver-jobs>main>.section{display:block;min-height:0;padding:0;margin:0;border:0;background:transparent;overflow:visible}
+body.mg-driver-jobs .section-heading{display:flex;justify-content:space-between;gap:6px;margin:0 0 9px;padding:0 1px}
+body.mg-driver-jobs .section-heading h2{font-size:17px;letter-spacing:-.025em}
+body.mg-driver-jobs .desktop-label{display:none}
+body.mg-driver-jobs .mobile-label{display:inline-flex;align-items:center;gap:5px}
+body.mg-driver-jobs .section-actions{gap:4px;flex-shrink:0}
+body.mg-driver-jobs .section-actions button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;background:transparent;border:0;border-radius:8px;padding:7px 8px;color:#087455;font-size:12px}
+body.mg-driver-jobs .section-actions svg{width:18px;height:18px}
+body.mg-driver-jobs #activeJobs{display:grid;grid-auto-rows:auto;gap:9px;min-height:0;max-height:none;overflow:visible;padding:0;overscroll-behavior:auto}
+body.mg-driver-jobs #activeJobs .compact-job{display:grid;grid-template-rows:auto;gap:6px;padding:12px;min-height:0;border:1px solid #d5e4de;border-radius:14px;box-shadow:none}
+body.mg-driver-jobs #activeJobs .compact-top{gap:5px;align-items:flex-start}
+body.mg-driver-jobs #activeJobs .compact-chevron{display:none}
+body.mg-driver-jobs #activeJobs .compact-badges{gap:4px;min-width:0}
+body.mg-driver-jobs #activeJobs .status,body.mg-driver-jobs #activeJobs .return-badge,body.mg-driver-jobs #activeJobs .category-badge{white-space:normal;font-size:9px;line-height:1.2;padding:4px 6px}
+body.mg-driver-jobs #activeJobs .compact-job-number{font-size:15px;overflow-wrap:anywhere}
+body.mg-driver-jobs #activeJobs .compact-customer{font-size:12px;color:#68756f;font-weight:600}
+body.mg-driver-jobs #activeJobs .compact-stop{font-size:13px}
+body.mg-driver-jobs #activeJobs .compact-meta{padding-top:7px;gap:5px}
+body.mg-driver-jobs #activeJobs .compact-pay{display:none}
+body.mg-driver-jobs #activeJobs .mobile-pay{display:block;color:#087455;font-size:17px;font-weight:900;white-space:nowrap}
+body.mg-driver-jobs #activeJobs .deadline-block{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:4px}
+body.mg-driver-jobs #activeJobs .deadline-due{font-size:10px;letter-spacing:0}
+body.mg-driver-jobs #activeJobs .deadline-badge{font-size:10px;padding:3px 5px}
+body.mg-driver-jobs #activeJobs .mobile-cta{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;background:#064f3b;color:white;font-size:13px;font-weight:800;border-radius:9px;margin-top:2px}
+body.mg-driver-jobs #activeJobs .empty{padding:24px 12px;background:transparent;border:0}
+.driver-bottom-nav{position:fixed;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));bottom:0;left:0;right:0;z-index:30;background:white;border-top:1px solid #dfe8e4;padding:5px 5px max(6px,env(safe-area-inset-bottom))}
+.driver-bottom-nav button,.driver-bottom-nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:49px;border:0;background:none;color:#68756f;font-size:11px;font-weight:700;text-decoration:none;padding:5px 0;border-radius:9px}
+.driver-bottom-nav svg{width:22px;height:22px}
+.driver-bottom-nav [aria-current="page"]{color:#087455;background:#edf7f3}
+body.mg-driver-jobs .toast-wrap{bottom:calc(77px + env(safe-area-inset-bottom))}
+body.mg-driver-jobs .compact-job:focus-visible,.driver-bottom-nav :focus-visible{outline:2px solid #087455;outline-offset:2px}
+}
+</style>
 </head>
 
 <body class="mg-driver-workspace mg-driver-jobs">
   <header class="topbar">
     <div>
-      <div class="brand">MG <span>EXPRESS</span> DRIVER</div>
+      <div class="brand">MG <span>EXPRESS</span><span class="desktop-driver-word" style="color:inherit"> DRIVER</span></div>
       <div class="brand-subtitle">Driver Dashboard</div>
+      <div class="mobile-greeting" id="mobileGreeting">Driver portal</div>
     </div>
 
+    <span class="driver-availability" id="driverAvailability" data-state="unknown">Loading…</span>
     <button class="signout" id="signOutButton" type="button">
       Sign Out
     </button>
@@ -1265,15 +1321,15 @@
 
     <section class="section">
       <div class="section-heading">
-        <h2>Assigned Jobs</h2>
+        <h2><span class="desktop-label">Assigned Jobs</span><span class="mobile-label" id="mobileJobsHeading">Today’s Deliveries</span></h2>
 
         <div class="section-actions">
           <button class="route-button" id="viewRouteButton" type="button">
-            View Suggested Route
+            <span class="desktop-label">View Suggested Route</span><span class="mobile-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h7a4 4 0 0 0 0-8H9a4 4 0 0 1 0-8h7"/></svg> Route</span>
           </button>
 
-          <button class="refresh" id="refreshButton" type="button">
-            Refresh
+          <button class="refresh" id="refreshButton" type="button" aria-label="Refresh jobs">
+            <span class="desktop-label">Refresh</span><span class="mobile-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6"/></svg></span>
           </button>
         </div>
       </div>
@@ -1284,7 +1340,13 @@
     </section>
 
   </main>
-
+  <nav class="driver-bottom-nav" aria-label="Driver navigation">
+    <button id="navHome" type="button" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10h-6v-6H9v6H3z"/></svg><span>Home</span></button>
+    <button id="navJobs" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 4v5h6V4M8 14h8"/></svg><span>Jobs</span></button>
+    <button id="navRoute" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h7a4 4 0 0 0 0-8H9a4 4 0 0 1 0-8h7"/></svg><span>Route</span></button>
+    <a href="/pay.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M16 10h5v4h-5a2 2 0 0 1 0-4z"/></svg><span>Pay</span></a>
+    <button id="navMore" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>More</span></button>
+  </nav>
   <div id="jobModal" class="job-modal" hidden>
     <div id="jobModalBackdrop" class="job-modal-backdrop"></div>
 
@@ -2587,6 +2649,22 @@ window.mgSupabaseClient = client;
       `;
     }
 
+    function dashboardAction(job) {
+      const status = normalizeJobStatus(job);
+      if (status === "assigned" && acceptancePending(job)) return "Review Job";
+      if (["assigned","accepted","en_route_to_pickup","arrived_at_pickup"].includes(status)) return "Continue Pickup";
+      if (["picked_up","en_route_to_delivery","arrived_at_delivery"].includes(status)) return "Continue Delivery";
+      return "View Job";
+    }
+    function openDashboardJob(jobId, nextStep) {
+      openJobDetails(jobId);
+      if (!nextStep || !window.matchMedia("(max-width:720px)").matches) return;
+      queueMicrotask(() => {
+        if (!jobModal.hidden && jobModal.querySelector(".mg-detail-steps")) {
+          jobModal.querySelector(".mg-driver-tab-list button:last-child")?.click();
+        }
+      });
+    }
     function compactJobCard(job) {
       const countdown = countdownInfo(job);
 
@@ -2595,7 +2673,7 @@ window.mgSupabaseClient = client;
           class="compact-job ${categoryCardClass(job)}"
           role="button"
           tabindex="0"
-          onclick="openJobDetails('${job.id}')"
+          onclick="openDashboardJob('${job.id}',Boolean(event.target.closest('.mobile-cta')))"
           onkeydown="if(event.key==='Enter' || event.key===' '){event.preventDefault();openJobDetails('${job.id}');}"
         >
           <div class="compact-top">
@@ -2613,6 +2691,7 @@ window.mgSupabaseClient = client;
                 : ""}
             </div>
 
+            <div class="mobile-pay">${money(job.driver_pay)}</div>
             <div class="compact-chevron">></div>
           </div>
 
@@ -2649,6 +2728,7 @@ window.mgSupabaseClient = client;
               </div>
             ` : ""}
           </div>
+          <span class="mobile-cta">${dashboardAction(job)} <span aria-hidden="true">→</span></span>
         </article>
       `;
     }
@@ -3005,8 +3085,35 @@ window.mgSupabaseClient = client;
         });
     }
 
+    let dashboardAvailability = null;
+    let dashboardJobsLoaded = false;
+    function updateDashboardAvailability() {
+      const el = document.getElementById("driverAvailability");
+      if (!el || !driver) return;
+      const status = String(dashboardAvailability?.status || dashboardAvailability?.availability_status || "").trim().toLowerCase();
+      let state = "unknown";
+      if (driver.active === false || ["inactive","offline","off_duty","disabled"].includes(status)) state = "offline";
+      else if (dashboardJobsLoaded && dashboardAvailability) state = activeJobsSorted().length ? "busy" : "available";
+      el.dataset.state = state;
+      el.textContent = {unknown:"Status unknown",offline:"Offline",busy:"Busy",available:"Available"}[state];
+    }
+    async function readDashboardAvailability() {
+      try {
+        const result = await client.from("drivers").select("status,availability_status").eq("id",driver.id).maybeSingle();
+        if (!result.error && result.data) dashboardAvailability = result.data;
+        else {
+          for (const field of ["availability_status","status"]) {
+            const fallback = await client.from("drivers").select(field).eq("id",driver.id).maybeSingle();
+            if (!fallback.error && fallback.data) {dashboardAvailability=fallback.data;break;}
+          }
+        }
+      } catch(error) { console.warn("Driver availability unavailable",error); }
+      updateDashboardAvailability();
+    }
     function renderJobs() {
       updateEarnings();
+      dashboardJobsLoaded = true;
+      updateDashboardAvailability();
 
       let active = [];
 
@@ -3101,6 +3208,8 @@ window.mgSupabaseClient = client;
       const greeting = greetingText(new Date());
       document.getElementById("welcomeText").textContent =
         name ? `${greeting}, ${name}` : greeting;
+      document.getElementById("mobileGreeting").textContent = document.getElementById("welcomeText").textContent;
+      readDashboardAvailability();
 
       return true;
     }
@@ -3630,6 +3739,19 @@ window.mgSupabaseClient = client;
     routeModalClose.addEventListener("click", closeSuggestedRouteModal);
     routeModalBackdrop.addEventListener("click", closeSuggestedRouteModal);
     viewRouteButton.addEventListener("click", openSuggestedRouteModal);
+    function dashboardView(jobsOnly) {
+      document.body.classList.toggle("jobs-only",jobsOnly);
+      document.getElementById(jobsOnly?"navHome":"navJobs").removeAttribute("aria-current");
+      document.getElementById(jobsOnly?"navJobs":"navHome").setAttribute("aria-current","page");
+      document.getElementById("mobileJobsHeading").textContent=jobsOnly?"Assigned Jobs":"Today’s Deliveries";
+      window.scrollTo(0,0);
+    }
+    document.getElementById("navHome").addEventListener("click",()=>dashboardView(false));
+    document.getElementById("navJobs").addEventListener("click",()=>dashboardView(true));
+    document.getElementById("navRoute").addEventListener("click",openSuggestedRouteModal);
+    document.getElementById("navMore").addEventListener("click",()=>document.getElementById("mgMenuButton")?.click());
+    // Use normal document scrolling and browser-native refresh on this dashboard.
+    window.__mgPullToRefreshReady=true;
 
     document
       .getElementById("refreshButton")
