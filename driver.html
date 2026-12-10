@@ -1346,6 +1346,37 @@ body.mg-driver-jobs #jobModal .mg-single-details .pod-field input{min-height:44p
 body.mg-driver-jobs #jobModal .mg-single-details .action:focus-visible,body.mg-driver-jobs #jobModal .mg-single-details summary:focus-visible{outline:2px solid #087455;outline-offset:2px}
 }
 </style>
+
+<style id="mg-driver-slim-details-v2">
+.mg-slim-summary,.mg-slim-schedule,.mg-mobile-notes{display:none}
+.mg-desktop-notes{display:contents}
+@media(max-width:720px){
+body.mg-driver-jobs #jobModal #jobModalContent.mg-single-details .mg-original-summary{display:none!important}
+body.mg-driver-jobs #jobModal #jobModalContent.mg-single-details .mg-slim-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:row;gap:5px;margin-top:4px}
+body.mg-driver-jobs #jobModal #jobModalContent.mg-single-details .mg-slim-summary .detail-summary-item:last-child:nth-child(odd){grid-column:1/-1}
+body.mg-driver-jobs #jobModal #jobModalContent.mg-single-details .detail-summary-item{display:flex;align-items:center;justify-content:space-between;gap:5px;min-height:32px;padding:5px 7px;border-radius:8px}
+body.mg-driver-jobs #jobModal #jobModalContent.mg-single-details .detail-summary-item .modal-label{margin:0;font-size:10px;text-transform:none;letter-spacing:0}
+body.mg-driver-jobs #jobModal #jobModalContent.mg-single-details .detail-summary-item .detail-summary-value{text-align:right;font-size:12px}
+body.mg-driver-jobs #jobModal #jobModalContent.mg-single-details .mg-slim-schedule{display:grid;gap:0;margin-top:5px;background:white;border:1px solid #dfe8e4;border-radius:8px;padding:0 8px}
+body.mg-driver-jobs #jobModal #jobModalContent.mg-single-details .mg-schedule-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;font-size:12px;color:#173529}
+body.mg-driver-jobs #jobModal #jobModalContent.mg-single-details .mg-schedule-row+ .mg-schedule-row{border-top:1px solid #dfe8e4}
+body.mg-driver-jobs #jobModal #jobModalContent.mg-single-details .mg-schedule-row .modal-label{font-size:10px;text-transform:none;letter-spacing:0;margin:0}
+body.mg-driver-jobs #jobModal #jobModalContent.mg-single-details .mg-schedule-row strong{font-size:12px;line-height:1.35}
+body.mg-driver-jobs #jobModal #jobModalContent.mg-single-details .route-stack{gap:5px;background:transparent;border:0;border-radius:0;overflow:visible}
+body.mg-driver-jobs #jobModal #jobModalContent.mg-single-details .stop-card{padding:7px 9px;border:1px solid #dfe8e4;border-radius:9px;row-gap:2px}
+body.mg-driver-jobs #jobModal #jobModalContent.mg-single-details .modal-divider-arrow{display:none}
+body.mg-driver-jobs #jobModal #jobModalContent.mg-single-details .stop-actions .action{font-size:0;width:44px;min-width:44px;min-height:44px;padding:0;border-radius:9px}
+body.mg-driver-jobs #jobModal #jobModalContent.mg-single-details .stop-actions .action:before{font-size:20px}
+body.mg-driver-jobs #jobModal #jobModalContent.mg-single-details .mg-desktop-notes{display:none}
+body.mg-driver-jobs #jobModal #jobModalContent.mg-single-details .mg-mobile-notes{display:contents}
+body.mg-driver-jobs #jobModal #jobModalContent.mg-single-details .mg-detail-contact-row:not(:has(.mg-mobile-notes .more-info)) .compact-actions{grid-column:1/-1}
+body.mg-driver-jobs #jobModal #jobModalContent.mg-single-details .mg-detail-contact-row:has(.mg-mobile-notes .more-info[open]) .compact-actions{grid-column:1/-1}
+body.mg-driver-jobs #jobModal #jobModalContent.mg-single-details[data-workflow="pending"] .workflow-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+body.mg-driver-jobs #jobModal #jobModalContent.mg-single-details .workflow-grid>.action{border-radius:10px}
+body.mg-driver-jobs #jobModal #jobModalContent.mg-single-details .modal-section-title{margin:8px 0 5px}
+body.mg-driver-jobs #jobModal #jobModalContent.mg-single-details .workflow-panel{margin-top:8px}
+}
+</style>
 </head>
 
 <body class="mg-driver-workspace mg-driver-jobs">
@@ -1936,10 +1967,74 @@ window.mgSupabaseClient = client;
       ]);
     }
 
-    function renderMoreInfo(job) {
+    function driverFriendlyDate(raw) {
+      const text = String(raw || "").trim();
+      if (!text) return "";
+      let date, zone;
+      const plain = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text);
+      if (plain) {
+        date = new Date(text+"T12:00:00Z");
+        zone = "UTC";
+        if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0,10)!==text) return text;
+      } else {
+        date = new Date(text);
+        zone = "America/Denver";
+        if (!Number.isFinite(date.getTime())) return text;
+      }
+      const parts = new Intl.DateTimeFormat("en-US",{timeZone:zone,weekday:"long",month:"long",day:"numeric"}).formatToParts(date);
+      const get = type => parts.find(p=>p.type===type)?.value;
+      const n = Number(get("day"));
+      const suffix = n%100>=11 && n%100<=13 ? "th" : ({1:"st",2:"nd",3:"rd"}[n%10]||"th");
+      return get("weekday")+", "+get("month")+" "+n+suffix;
+    }
+
+    function driverFriendlyTime(raw) {
+      const text=String(raw||"").trim();
+      const match=/^(\d{1,2}):(\d{2})(?::\d{2}(?:\.\d+)?)?$/.exec(text);
+      if (!match) return text;
+      const h=Number(match[1]), m=Number(match[2]);
+      if(h>23||m>59) return text;
+      return (h%12||12)+":"+match[2]+" "+(h<12?"AM":"PM");
+    }
+
+    function driverJobInfo(job) {
+      const aliases = new Map([
+        ["pieces / boxes","pieces"],["pieces/boxes","pieces"],["pieces","pieces"],
+        ["estimated total weight","weight"],["estimated weight","weight"],["weight","weight"],
+        ["requested pickup date","date"],["preferred pickup time","pickup"],["pickup time","pickup"],
+        ["deliver by time","delivery"],["deliver by","delivery"]
+      ]);
+      const info={pieces:"",weight:"",date:"",pickup:"",delivery:"",notes:""};
+      const remaining=[];
+      for (const line of dispatchNotesValue(job).split(/\r?\n/)) {
+        const match=/^\s*([^:]+):\s*(.+?)\s*$/.exec(line);
+        const key=match && aliases.get(match[1].trim().toLowerCase());
+        if(key && !info[key]) info[key]=match[2];
+        else if(line.trim()) remaining.push(line);
+      }
+      info.pieces ||= fieldValue(job,["pieces","piece_count","pieces_count","number_of_pieces","boxes"]);
+      info.weight ||= fieldValue(job,["weight","estimated_weight"]);
+      info.date ||= fieldValue(job,["requested_pickup_date","scheduled_date","scheduled_pickup_at","requested_pickup_at"]);
+      info.pickup ||= fieldValue(job,["requested_pickup_time","preferred_pickup_time"]);
+      info.delivery ||= fieldValue(job,["requested_delivery_time","deliver_by_time"]);
+      info.date=driverFriendlyDate(info.date);
+      info.pickup=driverFriendlyTime(info.pickup);
+      info.delivery=driverFriendlyTime(info.delivery);
+      info.notes=remaining.join("\n");
+      return info;
+    }
+
+    function renderDriverSchedule(info) {
+      if(!info.date&&!info.pickup&&!info.delivery) return "";
+      return '<div class="mg-slim-schedule">'+
+        ((info.date||info.pickup)?'<div class="mg-schedule-row"><div><div class="modal-label">Requested Pickup</div><strong>'+escapeHtml(info.date||"Date not specified")+'</strong></div>'+(info.pickup?'<strong>'+escapeHtml(info.pickup)+'</strong>':'')+'</div>':'')+
+        (info.delivery?'<div class="mg-schedule-row"><span class="modal-label">Requested Deliver By</span><strong>'+escapeHtml(info.delivery)+'</strong></div>':'')+'</div>';
+    }
+
+    function renderMoreInfo(job, notesOverride) {
       const pickupName = stopDisplayName(job, "pickup");
       const deliveryName = stopDisplayName(job, "delivery");
-      const notes = dispatchNotesValue(job);
+      const notes = notesOverride === undefined ? dispatchNotesValue(job) : notesOverride;
 
       const hasPickup = hasDisplayValue(pickupName);
       const hasDelivery = hasDisplayValue(deliveryName);
@@ -3030,6 +3125,7 @@ window.mgSupabaseClient = client;
       const packageType = summaryValue(job, ["package_type"]);
       const serviceLevel = summaryValue(job, ["service_level", "delivery_type"]);
       const speed = humanizeDbValue(deliverySpeedOrTime(job));
+      const info = driverJobInfo(job);
       const summaryGrid = [
         renderSummaryItem("Package", packageType),
         renderSummaryItem("Service", serviceLevel),
@@ -3050,7 +3146,9 @@ window.mgSupabaseClient = client;
           <div class="mg-detail-mobile-pay"><small>Driver Pay</small>${money(job.driver_pay)}</div>
         </div>
 
-        <div class="detail-summary-grid">${summaryGrid}</div>
+        <div class="detail-summary-grid mg-original-summary">${summaryGrid}</div>
+        <div class="detail-summary-grid mg-slim-summary">${[renderSummaryItem("Service",serviceLevel),renderSummaryItem("Speed",speed),renderSummaryItem("Pieces",info.pieces),renderSummaryItem("Weight",info.weight),renderSummaryItem("Package",packageType)].filter(Boolean).join("")}</div>
+        ${renderDriverSchedule(info)}
 
         <div class="detail-summary-grid" id="jobCountdownWrap-${job.id}" ${countdown ? "" : "hidden"}>
           <div class="detail-summary-item">
@@ -3072,7 +3170,8 @@ window.mgSupabaseClient = client;
         </div>
 
         <div class="mg-detail-contact-row">
-        ${renderMoreInfo(job)}
+        <div class="mg-desktop-notes">${renderMoreInfo(job)}</div>
+        <div class="mg-mobile-notes">${renderMoreInfo(job,info.notes)}</div>
 
         <div class="compact-actions">
           ${customerPhone ? `<button class="action directions" type="button" onclick="window.location.href='tel:${escapeHtml(customerPhone)}'">Call Customer</button>` : ""}
