@@ -253,8 +253,8 @@
 <style id="mg-mobile-nav-v3">
 .driver-bottom-nav,.mobile-page-subtitle,.mobile-profile-signout{display:none}
 .mobile-job-tabs{display:none}
-@media(max-width:720px){.mobile-job-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 12px}.mobile-job-tabs a{display:flex;align-items:center;justify-content:center;min-height:42px;border:1px solid #dfe8e4;border-radius:9px;background:#fff;color:#064f3b;font-size:12px;font-weight:800;text-decoration:none}.mobile-job-tabs a[aria-current="page"]{background:#e7f5ef;border-color:#bdded0;color:#087455}}
-@media(max-width:720px){
+@media screen{.mobile-job-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 12px}.mobile-job-tabs a{display:flex;align-items:center;justify-content:center;min-height:42px;border:1px solid #dfe8e4;border-radius:9px;background:#fff;color:#064f3b;font-size:12px;font-weight:800;text-decoration:none}.mobile-job-tabs a[aria-current="page"]{background:#e7f5ef;border-color:#bdded0;color:#087455}}
+@media screen{
 body.mg-driver-completed{display:block;height:auto;min-height:100dvh;overflow:visible;background:#f4f7f6}
 body.mg-driver-completed>.topbar{position:relative;min-height:0;padding:15px 14px 11px;background:transparent;color:#064f3b;gap:8px}
 body.mg-driver-completed .topbar .brand{font-size:clamp(18px,5vw,22px);letter-spacing:-.035em}
@@ -279,6 +279,66 @@ body.mg-driver-completed .refresh{min-height:44px;border:0;background:transparen
 .driver-bottom-nav :focus-visible,.mobile-job-tabs :focus-visible,.mobile-profile-signout:focus-visible{outline:2px solid #087455;outline-offset:2px}
 }
 </style>
+
+<style id="mg-desktop-mobile-parity">
+@media screen and (min-width:721px) {
+  body.mg-driver-workspace > .topbar {
+    width:min(100%,1064px); margin-inline:auto; padding:24px 20px 16px;
+  }
+  body.mg-driver-workspace .topbar .brand {font-size:26px}
+  body.mg-driver-workspace .mobile-greeting,
+  body.mg-driver-workspace .mobile-page-subtitle,
+  body.mg-driver-workspace .mobile-pay-subtitle {font-size:14px}
+  body.mg-driver-workspace > main.container {
+    width:min(100%,1064px); max-width:1064px; margin-inline:auto;
+    padding:8px 20px 100px;
+  }
+  body.mg-driver-workspace > main > h1 {font-size:25px}
+  body.mg-driver-workspace .driver-bottom-nav {
+    padding:7px max(14px,calc((100vw - 1024px)/2)) 9px;
+    gap:8px;
+  }
+  body.mg-driver-workspace .driver-bottom-nav button,
+  body.mg-driver-workspace .driver-bottom-nav a {font-size:13px;min-height:55px}
+  body.mg-driver-workspace .driver-bottom-nav svg {width:23px;height:23px}
+  body.mg-driver-workspace .driver-bottom-nav button:hover,
+  body.mg-driver-workspace .driver-bottom-nav a:hover {background:#edf7f3;color:#064f3b}
+  body.mg-driver-jobs .driver-availability {font-size:13px;padding:8px 12px}
+  body.mg-driver-jobs > main > .earnings {gap:12px;margin-bottom:22px}
+  body.mg-driver-jobs .earning-card,
+  body.mg-driver-jobs .earning-card:nth-child(3) {min-height:88px;padding:14px 16px}
+  body.mg-driver-jobs .earning-card .earning-label,
+  body.mg-driver-jobs .earning-card:nth-child(3) .earning-label {font-size:13px}
+  body.mg-driver-jobs .earning-card .earning-amount {font-size:27px}
+  body.mg-driver-jobs .section-heading h2,
+  body.mg-driver-pay .panel-heading h2,
+  body.mg-driver-completed .section-heading h2 {font-size:21px}
+  body.mg-driver-jobs .section-actions button {font-size:14px;padding:8px 12px}
+  body.mg-driver-jobs #activeJobs .compact-job {padding:15px;gap:8px}
+  body.mg-driver-jobs #activeJobs .compact-job-number {font-size:18px}
+  body.mg-driver-jobs #activeJobs .compact-customer,
+  body.mg-driver-jobs #activeJobs .compact-stop {font-size:14px}
+  body.mg-driver-jobs #activeJobs .mobile-cta {font-size:14px}
+  body.mg-driver-jobs #activeJobs .status,
+  body.mg-driver-jobs #activeJobs .return-badge,
+  body.mg-driver-jobs #activeJobs .category-badge,
+  body.mg-driver-jobs #activeJobs .deadline-badge {font-size:11px}
+  body.mg-driver-jobs #jobModal .job-modal-sheet {overflow:auto;max-height:88vh}
+  body.mg-driver-jobs #jobModal #jobModalContent.mg-single-details {overflow:visible}
+  body.mg-driver-pay > main > .pay-summary {gap:12px}
+  body.mg-driver-pay .summary-card {padding:15px;min-height:100px}
+  body.mg-driver-pay .summary-card .summary-label {font-size:13px}
+  body.mg-driver-pay .summary-card .summary-date {font-size:12px}
+  body.mg-driver-pay #payJobs .job-number {font-size:18px}
+  body.mg-driver-pay #payJobs .job-customer,
+  body.mg-driver-pay #payJobs .job-date,
+  body.mg-driver-pay #payJobs .route {font-size:14px}
+  body.mg-driver-profile #profileFields {gap:12px}
+  body.mg-driver-profile .profile-item {padding:15px;min-width:0}
+  body.mg-driver-profile .profile-value {font-size:15px;overflow-wrap:anywhere}
+}
+</style>
+
 </head>
 
 <body class="mg-driver-workspace mg-driver-completed">
