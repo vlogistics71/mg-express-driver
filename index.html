@@ -229,12 +229,18 @@
 
     <form id="loginForm">
       <div class="field">
-        <label for="email">Email</label>
+        <label for="driverNumber">Driver Number</label>
         <input
-          id="email"
-          type="email"
-          inputmode="email"
-          autocomplete="email"
+          id="driverNumber"
+          name="username"
+          type="text"
+          inputmode="numeric"
+          pattern="[0-9]*"
+          maxlength="2"
+          autocomplete="username"
+          autocapitalize="off"
+          spellcheck="false"
+          placeholder="Example: 32"
           required
         >
       </div>
@@ -285,6 +291,21 @@
 
     const passwordInput =
       document.getElementById("password");
+
+    const driverNumberInput =
+      document.getElementById("driverNumber");
+
+    driverNumberInput.addEventListener(
+      "input",
+      function () {
+        const digits =
+          driverNumberInput.value.replace(/[^0-9]/g, "").slice(0, 2);
+
+        if (digits !== driverNumberInput.value) {
+          driverNumberInput.value = digits;
+        }
+      }
+    );
 
     const showPasswordButton =
       document.getElementById("showPasswordButton");
@@ -354,30 +375,74 @@
           "info"
         );
 
-        const email =
-          document
-            .getElementById("email")
-            .value
-            .trim();
+        const driverNumber =
+          driverNumberInput.value.trim();
 
         const password =
           passwordInput.value;
 
-        const result =
-          await client.auth.signInWithPassword({
-            email: email,
-            password: password
-          });
-
-        if (result.error) {
+        if (!/^[0-9]{2}$/.test(driverNumber)) {
           showMessage(
-            result.error.message,
+            "Enter your two-digit driver number.",
             "error"
           );
 
           resetButton();
           return;
         }
+
+        let payload = {};
+        let status = 0;
+
+        try {
+          const response = await fetch("/api/driver-login", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            credentials: "same-origin",
+            body: JSON.stringify({
+              driverNumber: driverNumber,
+              password: password
+            })
+          });
+
+          status = response.status;
+          payload = await response.json().catch(function () { return {}; });
+        } catch (error) {
+          status = 0;
+        }
+
+        if (
+          status !== 200 ||
+          !payload.access_token ||
+          !payload.refresh_token
+        ) {
+          showMessage(
+            payload.error ||
+            "Sign-in is temporarily unavailable. Please try again or contact MG Express Dispatch.",
+            "error"
+          );
+
+          resetButton();
+          return;
+        }
+
+        const result =
+          await client.auth.setSession({
+            access_token: payload.access_token,
+            refresh_token: payload.refresh_token
+          });
+
+        if (result.error || !result.data.user) {
+          showMessage(
+            "Sign-in is temporarily unavailable. Please try again or contact MG Express Dispatch.",
+            "error"
+          );
+
+          resetButton();
+          return;
+        }
+
+        passwordInput.value = "";
 
         await verifyDriver(
           result.data.user.id
