@@ -431,22 +431,22 @@ body.mg-driver-profile .profile-value{font-size:13px}
       const driverResult = await client
         .from("drivers")
         .select("*")
-        .eq("id", currentSession.user.id)
+        .eq("auth_user_id", currentSession.user.id)
         .maybeSingle();
 
       if (driverResult.error || !driverResult.data) {
-        await client.auth.signOut();
-        location.replace("/index.html");
-        return false;
+        throw new Error(driverResult.error?.message || "No linked driver record was found. Contact dispatch.");
       }
 
       const role = String(profileRecord?.role || "").toLowerCase();
-      if (role && role !== "driver") {
+      if (profileResult.error) throw profileResult.error;
+      if (role !== "driver") {
         await client.auth.signOut();
         location.replace("/index.html");
         return false;
       }
 
+      if (driverResult.data.active !== true) throw new Error("This driver account is inactive. Contact dispatch.");
       driverRecord = driverResult.data;
 
       window.dispatchEvent(
