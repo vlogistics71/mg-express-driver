@@ -631,7 +631,7 @@ body.mg-driver-completed .refresh{min-height:44px;border:0;background:transparen
       const driverResult = await client
         .from("drivers")
         .select("id,full_name,email,active")
-        .eq("id", currentSession.user.id)
+        .eq("auth_user_id", currentSession.user.id)
         .maybeSingle();
 
       if (driverResult.error || !driverResult.data) {
@@ -639,6 +639,7 @@ body.mg-driver-completed .refresh{min-height:44px;border:0;background:transparen
         return false;
       }
 
+      if (driverResult.data.active !== true) throw new Error("This driver account is inactive. Contact dispatch.");
       driver = driverResult.data;
 
       const name = firstName(driver.full_name);
