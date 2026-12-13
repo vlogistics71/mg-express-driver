@@ -1279,7 +1279,7 @@ body.mg-driver-jobs #activeJobs .deadline-due{font-size:10px;letter-spacing:0}
 body.mg-driver-jobs #activeJobs .deadline-badge{font-size:10px;padding:3px 5px}
 body.mg-driver-jobs #activeJobs .mobile-cta{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;background:#064f3b;color:white;font-size:13px;font-weight:800;border-radius:9px;margin-top:2px}
 body.mg-driver-jobs #activeJobs .empty{padding:24px 12px;background:transparent;border:0}
-.driver-bottom-nav{position:fixed;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));bottom:0;left:0;right:0;z-index:30;background:white;border-top:1px solid #dfe8e4;padding:5px 5px max(6px,env(safe-area-inset-bottom))}
+.driver-bottom-nav{position:fixed;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));bottom:0;left:0;right:0;z-index:30;background:white;border-top:1px solid #dfe8e4;padding:5px 5px max(6px,env(safe-area-inset-bottom))}
 .driver-bottom-nav button,.driver-bottom-nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:49px;border:0;background:none;color:#68756f;font-size:11px;font-weight:700;text-decoration:none;padding:5px 0;border-radius:9px}
 .driver-bottom-nav svg{width:22px;height:22px}
 .driver-bottom-nav [aria-current="page"]{color:#087455;background:#edf7f3}
@@ -1452,6 +1452,44 @@ body.mg-driver-jobs #jobModal #jobModalContent.mg-single-details .detail-summary
 }
 </style>
 
+<style id="mg-home-compact-v1">
+/* Home: Route and pay summary cards removed; active count sits inline with the heading. */
+@media screen{
+body.mg-driver-jobs .section-heading{align-items:center}
+body.mg-driver-jobs .section-heading h2{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px;min-width:0}
+body.mg-driver-jobs .active-inline-count{font-size:12px;font-weight:700;letter-spacing:0;color:#68756f;white-space:nowrap}
+}
+/* Phones: compact job cards so about four fit on screen; desktop cards unchanged. */
+@media screen and (max-width:720px){
+body.mg-driver-jobs>.topbar{padding:11px 14px 7px}
+body.mg-driver-jobs>main.container{padding-top:4px}
+body.mg-driver-jobs .section-heading{margin:0 0 4px}
+body.mg-driver-jobs .section-actions button{min-height:44px;min-width:44px}
+body.mg-driver-jobs .section-heading h2{font-size:16px}
+body.mg-driver-jobs #activeJobs{gap:7px}
+body.mg-driver-jobs #activeJobs .compact-job{grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:none;grid-template-areas:"top top top" "num cust cust" "route route route" "meta meta cta";column-gap:8px;row-gap:3px;padding:7px 9px 7px 10px;border-radius:11px;min-height:0}
+body.mg-driver-jobs #activeJobs .compact-top{grid-area:top;align-items:center;gap:6px;min-width:0}
+body.mg-driver-jobs #activeJobs .compact-badges{flex-wrap:wrap;gap:3px;min-width:0}
+body.mg-driver-jobs #activeJobs .status,body.mg-driver-jobs #activeJobs .return-badge,body.mg-driver-jobs #activeJobs .category-badge,body.mg-driver-jobs #activeJobs .new-badge{white-space:nowrap;font-size:9px;line-height:1.2;padding:2px 6px}
+body.mg-driver-jobs #activeJobs .mobile-pay{font-size:16px;line-height:1.15}
+body.mg-driver-jobs #activeJobs .compact-job-number{grid-area:num;font-size:14px;line-height:1.25;white-space:nowrap;overflow-wrap:normal;align-self:center}
+body.mg-driver-jobs #activeJobs .compact-customer{grid-area:cust;font-size:12px;line-height:1.25;align-self:center;min-width:0}
+body.mg-driver-jobs #activeJobs .compact-route{grid-area:route;gap:5px;min-width:0}
+body.mg-driver-jobs #activeJobs .compact-stop{font-size:12px;line-height:1.25;min-width:0;flex:0 1 auto}
+body.mg-driver-jobs #activeJobs .compact-arrow{flex:none;font-size:11px;line-height:1;padding:1px 4px;border-radius:6px}
+body.mg-driver-jobs #activeJobs .compact-meta{grid-area:meta;display:flex;flex-wrap:wrap;align-items:center;align-content:center;justify-content:flex-start;gap:3px 6px;border-top:0;padding-top:0;min-width:0}
+body.mg-driver-jobs #activeJobs .compact-meta>div:first-child{min-width:0}
+body.mg-driver-jobs #activeJobs .compact-speed{font-size:10px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.mg-driver-jobs #activeJobs .deadline-block{display:contents}
+body.mg-driver-jobs #activeJobs .deadline-due{font-size:10px;line-height:1.2}
+body.mg-driver-jobs #activeJobs .deadline-badge{font-size:10px;line-height:1.2;padding:1px 6px}
+body.mg-driver-jobs #activeJobs .mobile-cta{grid-area:cta;align-self:center;min-height:44px;min-width:44px;margin:0;padding:0 11px;gap:5px;font-size:12px;border-radius:9px;white-space:nowrap}
+}
+@media screen and (max-width:340px){
+body.mg-driver-jobs #activeJobs .compact-job{grid-template-areas:"top top top" "num cust cust" "route route route" "meta meta meta" "cta cta cta"}
+body.mg-driver-jobs #activeJobs .mobile-cta{width:100%}
+}
+</style>
   <script src="/driver-appearance.js?v=20261212-selector-v1"></script>
   <link rel="stylesheet" href="/driver-midnight-graphite.css?v=20261212-selector-v1">
 </head>
@@ -1474,33 +1512,12 @@ body.mg-driver-jobs #jobModal #jobModalContent.mg-single-details .detail-summary
     <div class="eyebrow" id="welcomeText">Driver mobile portal</div>
     <h1>My Jobs</h1>
 
-    <section class="earnings">
-      <div class="earning-card">
-        <div class="earning-amount" id="todayEarnings">$0.00</div>
-        <div class="earning-label">Today's Pay</div>
-      </div>
-
-      <div class="earning-card">
-        <div class="earning-amount" id="weekEarnings">$0.00</div>
-        <div class="earning-label">This Week's Pay</div>
-      </div>
-
-      <div class="earning-card">
-        <div class="earning-amount" id="activeCount">0</div>
-        <div class="earning-label">Active Jobs</div>
-      </div>
-    </section>
-
     <section class="section">
       <nav class="mobile-job-tabs" aria-label="Job history"><span aria-current="page">Active Jobs</span><a href="/completed-today.html">Completed Today</a></nav>
       <div class="section-heading">
-        <h2><span class="desktop-label">Assigned Jobs</span><span class="mobile-label" id="mobileJobsHeading">Today’s Deliveries</span></h2>
+        <h2><span class="desktop-label">Assigned Jobs</span><span class="mobile-label" id="mobileJobsHeading">Today’s Deliveries</span><span class="active-inline-count" id="activeCount" aria-live="polite" aria-label="0 active jobs">0 active</span></h2>
 
         <div class="section-actions">
-          <button class="route-button" id="viewRouteButton" type="button">
-            <span class="desktop-label">View Suggested Route</span><span class="mobile-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h7a4 4 0 0 0 0-8H9a4 4 0 0 1 0-8h7"/></svg> Route</span>
-          </button>
-
           <button class="refresh" id="refreshButton" type="button" aria-label="Refresh jobs">
             <span class="desktop-label">Refresh</span><span class="mobile-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6"/></svg></span>
           </button>
@@ -1516,7 +1533,6 @@ body.mg-driver-jobs #jobModal #jobModalContent.mg-single-details .detail-summary
   <nav class="driver-bottom-nav" aria-label="Driver navigation">
     <button id="navHome" type="button" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10h-6v-6H9v6H3z"/></svg><span>Home</span></button>
     <button id="navJobs" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 4v5h6V4M8 14h8"/></svg><span>Jobs</span></button>
-    <button id="navRoute" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h7a4 4 0 0 0 0-8H9a4 4 0 0 1 0-8h7"/></svg><span>Route</span></button>
     <a href="/pay.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M16 10h5v4h-5a2 2 0 0 1 0-4z"/></svg><span>Pay</span></a>
     <a href="/profile.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20v-2a7.5 7.5 0 0 1 15 0v2"/></svg><span>Profile</span></a>
   </nav>
@@ -1529,20 +1545,6 @@ body.mg-driver-jobs #jobModal #jobModalContent.mg-single-details .detail-summary
       </button>
 
       <div id="jobModalContent"></div>
-    </div>
-  </div>
-
-  <div id="routeModal" class="job-modal" hidden>
-    <div id="routeModalBackdrop" class="job-modal-backdrop"></div>
-
-    <div class="route-modal-sheet" role="dialog" aria-modal="true" aria-labelledby="routeModalTitle">
-      <button id="routeModalClose" class="job-modal-close" type="button" aria-label="Close suggested route">
-        X
-      </button>
-
-      <h3 id="routeModalTitle" class="modal-title">Suggested Route</h3>
-      <p class="route-helper">Suggested order only. You may complete stops in any order.</p>
-      <div id="routeModalList" class="route-list"></div>
     </div>
   </div>
 
@@ -1562,11 +1564,6 @@ window.mgSupabaseClient = client;
     const jobModalContent = document.getElementById("jobModalContent");
     const jobModalBackdrop = document.getElementById("jobModalBackdrop");
     const jobModalClose = document.getElementById("jobModalClose");
-    const routeModal = document.getElementById("routeModal");
-    const routeModalBackdrop = document.getElementById("routeModalBackdrop");
-    const routeModalClose = document.getElementById("routeModalClose");
-    const routeModalList = document.getElementById("routeModalList");
-    const viewRouteButton = document.getElementById("viewRouteButton");
     const toastWrap = document.getElementById("toastWrap");
 
     let currentSession = null;
@@ -1709,10 +1706,12 @@ window.mgSupabaseClient = client;
     }
 
     function updateEarnings() {
-      const totals=earningsFor(jobs);
-      document.getElementById("todayEarnings").textContent=money(totals.todayTotal);
-      document.getElementById("weekEarnings").textContent=money(totals.weekTotal);
-      document.getElementById("activeCount").textContent=activeJobsSorted().length;
+      // Pay totals live on the dedicated Pay page; Home shows only the active count.
+      const countEl=document.getElementById("activeCount");
+      if(!countEl) return;
+      const count=activeJobsSorted().length;
+      countEl.textContent=count+" active";
+      countEl.setAttribute("aria-label",count+(count===1?" active job":" active jobs"));
     }
 
     function mapLink(address) {
@@ -2580,50 +2579,6 @@ window.mgSupabaseClient = client;
         console.error("Failed to render next suggested stop", error);
       }
     }
-
-    function openSuggestedRouteModal() {
-      try {
-        const stops = buildSuggestedRouteStops();
-
-        routeModalList.innerHTML = stops.length
-          ? stops.map(stop => `
-              <button class="route-stop" type="button" onclick="openRouteStopJob('${stop.jobId}')">
-                <div class="route-stop-index">${stop.index}</div>
-                <div>
-                  <div class="route-stop-type">${escapeHtml(stop.stopType)}</div>
-                  <div class="route-stop-job">${escapeHtml(stop.jobNumber || "Job")}</div>
-                  <div class="route-stop-place">${escapeHtml(stop.city)}</div>
-                  <div class="route-stop-distance">${escapeHtml(stop.distance)}</div>
-                </div>
-                <div class="compact-chevron">></div>
-              </button>
-            `).join("")
-          : '<div class="empty">No active stops right now.</div>';
-
-        routeModal.hidden = false;
-        document.body.classList.add("modal-open");
-      } catch (error) {
-        console.error("Failed to open suggested route", error);
-        showToast("Suggested route unavailable", "error");
-      }
-    }
-
-    window.openSuggestedRouteModal = openSuggestedRouteModal;
-
-    function closeSuggestedRouteModal() {
-      routeModal.hidden = true;
-
-      if (jobModal.hidden) {
-        document.body.classList.remove("modal-open");
-      }
-    }
-
-    function openRouteStopJob(jobId) {
-      closeSuggestedRouteModal();
-      openJobDetails(jobId);
-    }
-
-    window.openRouteStopJob = openRouteStopJob;
 
     function usesDriverWorkflowStatus(job = null) {
       if (job && Object.prototype.hasOwnProperty.call(job, "driver_workflow_status")) {
@@ -3959,9 +3914,6 @@ window.mgSupabaseClient = client;
 
     jobModalClose.addEventListener("click", () => closeJobDetails(false));
     jobModalBackdrop.addEventListener("click", () => closeJobDetails(false));
-    routeModalClose.addEventListener("click", closeSuggestedRouteModal);
-    routeModalBackdrop.addEventListener("click", closeSuggestedRouteModal);
-    viewRouteButton.addEventListener("click", openSuggestedRouteModal);
     function dashboardView(jobsOnly) {
       document.body.classList.toggle("jobs-only",jobsOnly);
       document.getElementById(jobsOnly?"navHome":"navJobs").removeAttribute("aria-current");
@@ -3971,8 +3923,8 @@ window.mgSupabaseClient = client;
     }
     document.getElementById("navHome").addEventListener("click",()=>dashboardView(false));
     document.getElementById("navJobs").addEventListener("click",()=>dashboardView(true));
-    document.getElementById("navRoute").addEventListener("click",openSuggestedRouteModal);
-    // Allow the other driver pages to open the Jobs view or suggested route directly.
+    // Allow the other driver pages to open the Jobs view directly. Old #route
+    // links (bookmarks) fall back to the Home view; the standalone route planner was removed.
     const requestedView = location.hash;
     if (requestedView === "#jobs") dashboardView(true);
     if (requestedView === "#route" || requestedView === "#jobs") {
@@ -4006,7 +3958,6 @@ window.mgSupabaseClient = client;
       if (validDriver) {
         startCountdownTimer();
         await loadJobs();
-        if (requestedView === "#route") openSuggestedRouteModal();
       }
     })();
   </script>

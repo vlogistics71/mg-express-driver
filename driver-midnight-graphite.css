@@ -57,3 +57,6 @@ html[data-mg-driver-theme="graphite"] body:has(.login-card) .sign-in:hover{backg
 html[data-mg-driver-theme="graphite"] body:has(.login-card) .message.info{background:#142b39!important;background-image:none!important;border-color:#345b7b!important;color:#38bdf8!important;box-shadow:none!important}
 html[data-mg-driver-theme="graphite"] body:has(.login-card) .message.error{background:#29191e!important;border-color:#a85c69!important;color:#ff9ba9!important}
 }
+@media screen {
+html[data-mg-driver-theme="graphite"] body.mg-driver-workspace.mg-driver-workspace .active-inline-count{color:#b8c7d8!important}
+}
