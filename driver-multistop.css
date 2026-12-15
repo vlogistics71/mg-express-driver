@@ -1,0 +1,84 @@
+/* MG Express Driver — multi-stop delivery UI. Original theme first, Midnight Graphite overrides below. */
+@media screen {
+/* Home cards: one small chip, no extra rows, so four compact jobs still fit on a phone. */
+.ms-card-badge{display:inline-flex;align-items:center;white-space:nowrap;font-size:10px;font-weight:800;line-height:1.2;padding:2px 7px;border-radius:999px;background:var(--light-green);color:var(--dark);border:1px solid #cfe6dc}
+.ms-card-badge-error{background:#fdecec;color:var(--danger);border-color:#f2c4c4}
+body.mg-driver-jobs #activeJobs .ms-card-badge{font-size:9px;padding:2px 6px}
+
+/* Drop list (Route section) */
+#jobModalContent .ms-drops{display:grid;gap:8px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--white)}
+#jobModalContent .ms-drops-head{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--ink)}
+#jobModalContent .ms-drop-list{list-style:none;margin:0;padding:0;display:grid;gap:0}
+#jobModalContent .ms-drop{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:start;padding:8px 0;border-top:1px solid var(--line)}
+#jobModalContent .ms-drop:first-child{border-top:0}
+#jobModalContent .ms-drop-num{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:999px;font-size:12px;font-weight:800;background:#eef3f1;color:var(--muted);font-variant-numeric:tabular-nums}
+#jobModalContent .ms-drop-current .ms-drop-num{background:var(--dark);color:#fff}
+#jobModalContent .ms-drop-completed .ms-drop-num{background:var(--light-green);color:var(--green)}
+#jobModalContent .ms-drop-body{display:grid;gap:1px;min-width:0;font-size:13px;color:var(--ink);overflow-wrap:anywhere}
+#jobModalContent .ms-drop-body strong{font-size:13px}
+#jobModalContent .ms-drop-body span{color:var(--muted);font-size:12px}
+#jobModalContent .ms-drop-meta{font-size:11px!important}
+#jobModalContent .ms-drop-completed .ms-drop-body strong{color:var(--muted);font-weight:700}
+
+.ms-chip{display:inline-block;white-space:nowrap;font-size:10px;font-weight:800;line-height:1.2;padding:3px 7px;border-radius:999px;background:#eef3f1;color:var(--muted);border:1px solid var(--line)}
+.ms-chip-next{background:var(--dark);color:#fff;border-color:var(--dark)}
+.ms-chip-done{background:var(--light-green);color:var(--green);border-color:#cfe6dc}
+.ms-chip-resolved{background:#eef0fb;color:#4a55a2;border-color:#d6daf3}
+.ms-chip-problem{background:#fff3e6;color:#9a4f0c;border-color:#f3d2ad}
+
+/* Progress */
+#jobModalContent .ms-progress{display:grid;gap:5px;margin:0 0 8px}
+#jobModalContent .ms-drops .ms-progress{margin:0}
+#jobModalContent .ms-progress-text{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline;font-size:13px;color:var(--ink)}
+#jobModalContent .ms-progress-text span{font-size:11px;color:var(--muted)}
+#jobModalContent .ms-progress-bar{height:6px;border-radius:999px;background:#e5ece9;overflow:hidden}
+#jobModalContent .ms-progress-bar span{display:block;height:100%;background:var(--green);border-radius:999px;transition:width .2s ease}
+
+/* Current stop (Job Actions) */
+#jobModalContent .ms-current-stop{display:grid;gap:2px;padding:10px;margin:0 0 8px;border:1px solid var(--line);border-left:4px solid var(--dark);border-radius:10px;background:var(--white);color:var(--ink)}
+#jobModalContent .ms-current-kicker{font-size:11px;font-weight:800;letter-spacing:.02em;text-transform:uppercase;color:var(--green)}
+#jobModalContent .ms-current-name{font-size:15px;font-weight:800}
+#jobModalContent .ms-current-line{font-size:13px;color:var(--ink);overflow-wrap:anywhere}
+#jobModalContent .ms-navigate{margin-top:6px;width:100%;min-height:44px}
+#jobModalContent .ms-contact{margin-top:6px;font-size:13px;border-top:1px solid var(--line);padding-top:6px}
+#jobModalContent .ms-contact summary{cursor:pointer;font-weight:700;color:var(--dark);min-height:32px;display:flex;align-items:center}
+#jobModalContent .ms-contact>div{padding:3px 0;overflow-wrap:anywhere}
+#jobModalContent .ms-contact a{color:var(--blue);font-weight:700}
+#jobModalContent .ms-instructions{white-space:pre-wrap}
+
+#jobModalContent .ms-problem{display:grid;gap:6px;margin-top:8px;padding:10px;border:1px solid #f3d2ad;border-radius:10px;background:#fffaf4}
+#jobModalContent .ms-problem label{display:grid;gap:4px;font-size:13px;font-weight:700;color:var(--ink)}
+#jobModalContent .ms-problem textarea{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:8px;border:1px solid var(--line);border-radius:8px;resize:vertical}
+#jobModalContent .ms-problem-actions{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+#jobModalContent .ms-problem-submit{background:#9a4f0c!important;border-color:#9a4f0c!important;color:#fff!important}
+#jobModalContent .ms-problem-button{min-height:44px}
+#jobModalContent .ms-inline-message{margin:0 0 8px}
+#jobModalContent .ms-error-card .stop-line{color:var(--danger)}
+#jobModalContent .ms-photo-status{text-align:center}
+}
+
+/* Midnight Graphite */
+@media screen {
+html[data-mg-driver-theme="graphite"] body.mg-driver-workspace .ms-card-badge{background:#12291f!important;color:#6ee7a2!important;border-color:#2c5a45!important}
+html[data-mg-driver-theme="graphite"] body.mg-driver-workspace .ms-card-badge-error{background:#29191e!important;color:#ff9ba9!important;border-color:#a85c69!important}
+html[data-mg-driver-theme="graphite"] body.mg-driver-workspace #jobModalContent :is(.ms-drops,.ms-current-stop){background:#111720!important;border-color:#293c50!important;color:#f5faff!important}
+html[data-mg-driver-theme="graphite"] body.mg-driver-workspace #jobModalContent .ms-current-stop{border-left-color:#38bdf8!important}
+html[data-mg-driver-theme="graphite"] body.mg-driver-workspace #jobModalContent :is(.ms-drop,.ms-contact){border-color:#293c50!important}
+html[data-mg-driver-theme="graphite"] body.mg-driver-workspace #jobModalContent :is(.ms-drops-head,.ms-drop-body,.ms-drop-body strong,.ms-progress-text,.ms-current-name,.ms-current-line,.ms-problem label){color:#f5faff!important}
+html[data-mg-driver-theme="graphite"] body.mg-driver-workspace #jobModalContent :is(.ms-drop-body span,.ms-progress-text span,.ms-drop-completed .ms-drop-body strong){color:#b8c7d8!important}
+html[data-mg-driver-theme="graphite"] body.mg-driver-workspace #jobModalContent .ms-current-kicker{color:#38bdf8!important}
+html[data-mg-driver-theme="graphite"] body.mg-driver-workspace #jobModalContent .ms-contact summary,html[data-mg-driver-theme="graphite"] body.mg-driver-workspace #jobModalContent .ms-contact a{color:#38bdf8!important}
+html[data-mg-driver-theme="graphite"] body.mg-driver-workspace #jobModalContent .ms-drop-num{background:#1d2633!important;color:#b8c7d8!important}
+html[data-mg-driver-theme="graphite"] body.mg-driver-workspace #jobModalContent .ms-drop-current .ms-drop-num{background:#38bdf8!important;color:#0b1118!important}
+html[data-mg-driver-theme="graphite"] body.mg-driver-workspace #jobModalContent .ms-drop-completed .ms-drop-num{background:#12291f!important;color:#6ee7a2!important}
+html[data-mg-driver-theme="graphite"] body.mg-driver-workspace #jobModalContent .ms-progress-bar{background:#1d2633!important}
+html[data-mg-driver-theme="graphite"] body.mg-driver-workspace #jobModalContent .ms-progress-bar span{background:#6ee7a2!important}
+html[data-mg-driver-theme="graphite"] body.mg-driver-workspace .ms-chip{background:#1d2633!important;color:#b8c7d8!important;border-color:#34536b!important}
+html[data-mg-driver-theme="graphite"] body.mg-driver-workspace .ms-chip-next{background:#142b39!important;color:#38bdf8!important;border-color:#38bdf8!important}
+html[data-mg-driver-theme="graphite"] body.mg-driver-workspace .ms-chip-done{background:#12291f!important;color:#6ee7a2!important;border-color:#2c5a45!important}
+html[data-mg-driver-theme="graphite"] body.mg-driver-workspace .ms-chip-resolved{background:#1d1f3a!important;color:#b9a5fa!important;border-color:#4d4a86!important}
+html[data-mg-driver-theme="graphite"] body.mg-driver-workspace .ms-chip-problem{background:#2e2112!important;color:#ffb35c!important;border-color:#7a5428!important}
+html[data-mg-driver-theme="graphite"] body.mg-driver-workspace #jobModalContent .ms-problem{background:#1b1a17!important;border-color:#7a5428!important}
+html[data-mg-driver-theme="graphite"] body.mg-driver-workspace #jobModalContent .ms-problem-submit{background:#2e2112!important;border-color:#ffb35c!important;color:#ffb35c!important}
+html[data-mg-driver-theme="graphite"] body.mg-driver-workspace #jobModalContent .ms-error-card .stop-line{color:#ff9ba9!important}
+}
