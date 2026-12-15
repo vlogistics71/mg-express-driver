@@ -1492,6 +1492,7 @@ body.mg-driver-jobs #activeJobs .mobile-cta{width:100%}
 </style>
   <script src="/driver-appearance.js?v=20261212-selector-v1"></script>
   <link rel="stylesheet" href="/driver-midnight-graphite.css?v=20261212-selector-v1">
+  <link rel="stylesheet" href="/driver-multistop.css?v=20261215-multistop-v1">
 </head>
 
 <body class="mg-driver-workspace mg-driver-jobs">
@@ -1550,6 +1551,7 @@ body.mg-driver-jobs #activeJobs .mobile-cta{width:100%}
 
   <div id="toastWrap" class="toast-wrap"></div>
 
+  <script src="/driver-multistop.js?v=20261215-multistop-v1"></script>
   <script>
     const client = supabase.createClient(
   "https://dczlucwfjayymlwbzzdi.supabase.co",
@@ -2856,7 +2858,7 @@ window.mgSupabaseClient = client;
       const status = normalizeJobStatus(job);
       if (status === "assigned" && acceptancePending(job)) return "Review Job";
       if (["assigned","accepted","en_route_to_pickup","arrived_at_pickup"].includes(status)) return "Continue Pickup";
-      if (["picked_up","en_route_to_delivery","arrived_at_delivery"].includes(status)) return "Continue Delivery";
+      if (["picked_up","en_route_to_delivery","arrived_at_delivery"].includes(status)) return isMultiStopJob(job) ? "Continue Stops" : "Continue Delivery";
       return "View Job";
     }
     function openDashboardJob(jobId, nextStep) {
@@ -2886,6 +2888,7 @@ window.mgSupabaseClient = client;
               ${isReturnRequired(job)
                 ? '<div class="return-badge">Return Required</div>'
                 : ""}
+              ${msCardBadge(job)}
             </div>
 
             <div class="mobile-pay">${money(job.driver_pay)}</div>
@@ -2908,7 +2911,7 @@ window.mgSupabaseClient = client;
             <div class="compact-arrow">-></div>
 
             <div class="compact-stop" title="${escapeHtml(job.delivery_address || "")}">
-              ${escapeHtml(locationSummary(job, "delivery"))}
+              ${escapeHtml(msCardDeliverySummary(job) || locationSummary(job, "delivery"))}
             </div>
           </div>
 
@@ -3130,7 +3133,13 @@ window.mgSupabaseClient = client;
       jobModalContent.classList.add("mg-single-details");
       jobModalContent.dataset.workflow = state;
       const previousRecipient = document.getElementById("podRecipientModal-" + job.id)?.value || "";
-      const showDeliveryProof = ["picked_up","driving_to_delivery","arrived_at_delivery"].includes(state);
+      const inDeliveryStage = ["picked_up","driving_to_delivery","arrived_at_delivery"].includes(state);
+      // Multi-stop jobs (drop rows exist) or jobs whose stop list failed to load use the stop workflow.
+      const stopsError = msStopsError(job);
+      const multiStop = isMultiStopJob(job);
+      const usesStopRoute = multiStop || Boolean(stopsError);
+      const usesStopWorkflow = inDeliveryStage && usesStopRoute;
+      const showDeliveryProof = inDeliveryStage && !usesStopRoute;
       const countdown = countdownInfo(job);
       const customerPhone = fieldValue(job, ["customer_phone", "phone", "customer_phone_number"]);
       const packageType = summaryValue(job, ["package_type"]);
@@ -3177,7 +3186,7 @@ window.mgSupabaseClient = client;
         <div class="route-stack">
           ${renderStopCard(job, "pickup", "Pickup")}
           <div class="modal-divider-arrow">↓</div>
-          ${renderStopCard(job, "delivery", "Delivery")}
+          ${usesStopRoute ? msRenderRouteSection(job) : renderStopCard(job, "delivery", "Delivery")}
         </div>
 
         <div class="mg-detail-contact-row">
@@ -3208,11 +3217,13 @@ window.mgSupabaseClient = client;
                 </label>
               </div>
             ` : ""}
+            ${usesStopWorkflow ? msRenderStopWorkflow(job) : `
             <div class="workflow-grid">
               ${workflowButtonsInModal(job)}
               ${photoStageActionButtons(job)}
             </div>
             <div class="modal-note">${escapeHtml(workflowPhotoStatusText(job))}</div>
+            `}
           </div>
         ` : '<div class="modal-note">Delivered job: workflow complete.</div>'}
 
@@ -3220,11 +3231,13 @@ window.mgSupabaseClient = client;
 
         ${photoInput(job.id, "pickup")}
         ${photoInput(job.id, "delivery")}
+        ${usesStopWorkflow ? msPhotoInput(job) : ""}
 
         <div id="message-${job.id}"></div>
       `;
       const recipient = document.getElementById("podRecipientModal-" + job.id);
       if (recipient) recipient.value = previousRecipient;
+      jobModalContent.dataset.multistop = multiStop ? "true" : "false";
     }
 
     function openJobDetails(jobId) {
@@ -3432,6 +3445,8 @@ window.mgSupabaseClient = client;
 
         jobs = result.data || [];
         await attachPrivatePhotoLinks(jobs);
+        // Multi-stop drops. A failed read is flagged per job, never treated as single-stop.
+        await msLoadStopsForJobs(jobs);
         renderJobs();
 
         if (selectedJobId) {
@@ -3852,6 +3867,16 @@ window.mgSupabaseClient = client;
         return;
       }
 
+      // Multi-stop jobs finish through the stop workflow only.
+      if (msStopsError(selectedJob)) {
+        showJobMessage(jobId, msStopsError(selectedJob) + " Delivery can't be completed until the stop list loads.", "error");
+        return;
+      }
+      if (isMultiStopJob(selectedJob)) {
+        showJobMessage(jobId, "This job has multiple stops. Complete each stop to finish the job.", "error");
+        return;
+      }
+
       const recipientInput = document.getElementById("podRecipientModal-" + jobId);
       const recipientName = String(recipientInput?.value || "").trim();
       if (!recipientName) {
@@ -3894,6 +3919,13 @@ window.mgSupabaseClient = client;
 
         if (buttonElement) {
           buttonElement.disabled = false;
+        }
+
+        if (/MULTI_STOP_INCOMPLETE/.test(String(result.error.message || ""))) {
+          // The database says this job has drops the portal didn't know about; reload them.
+          await loadJobs();
+          showJobMessage(jobId, "This job has multiple stops. Complete each stop to finish the job.", "error");
+          return;
         }
 
         showJobMessage(jobId, result.error.message, "error");
