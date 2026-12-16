@@ -34,6 +34,7 @@
   const state = {
     inflight: new Set(),     // stop ids with a write in progress
     finalizing: new Set(),   // job ids with a finalization in progress
+    selectedStops: new Map(), // job ID -> selected stop ID; never rewrites dispatch sequence
     drafts: {},              // stopId -> { name, note }
     problemOpen: {},         // stopId -> true when the problem form is shown
     photos: {},              // stopId -> { path, previewUrl }
@@ -63,12 +64,18 @@
   function stopOpen(stop) { return !TERMINAL.includes(stop.status) && !stop.dispatch_resolved_at; }
   function stopAwaitingDispatch(stop) { return !stopOpen(stop) && !stopResolved(stop); }
 
+  function fixedRoute(job) {
+    return job?._stops?.find(stop=>stop.stop_type==="pickup")?.route_mode==="fixed";
+  }
   function msProgress(job) {
     const drops = msDrops(job);
     const completed = drops.filter(s => s.status === "completed").length;
     const resolvedByDispatch = drops.filter(s => s.status !== "completed" && s.dispatch_resolved_at).length;
     const awaiting = drops.filter(stopAwaitingDispatch).length;
-    const next = drops.find(stopOpen) || null;
+    const suggested = drops.find(stopOpen) || null;
+    const chosen = !fixedRoute(job) && drops.find(stop=>stop.id===state.selectedStops.get(job.id)&&stopOpen(stop));
+    const next = chosen || suggested;
+    if (!chosen) state.selectedStops.delete(job.id);
     return {
       drops,
       total: drops.length,
@@ -208,7 +215,8 @@
     const p = msProgress(job);
     return `
       <div class="ms-drops">
-        <div class="ms-drops-head"><strong>Drops (${p.total})</strong></div>
+        <div class="ms-drops-head"><strong>Drops (${p.total})</strong><span class="ms-route-mode">${fixedRoute(job)?"Fixed route":"Flexible route"}</span></div>
+        ${!fixedRoute(job)&&canWorkDrops(job)&&p.next?'<div class="ms-select-hint">Choose any remaining delivery stop.</div>':""}
         ${progressBlock(p)}
         <ol class="ms-drop-list">
           ${p.drops.map((stop, index) => {
@@ -233,7 +241,7 @@
                   ${stop.instructions ? '<span class="ms-drop-meta">Instructions: ' + esc(stop.instructions) + '</span>' : ""}
                   ${detail.map(line => '<span class="ms-drop-meta">' + esc(line) + "</span>").join("")}
                 </div>
-                ${stopChip(stop, isNext)}
+                ${!fixedRoute(job)&&canWorkDrops(job)&&stopOpen(stop)?`<button type="button" class="ms-select-stop" aria-pressed="${Boolean(isNext)}" onclick="msChooseStop('${esc(job.id)}','${esc(stop.id)}')">${isNext?"Selected":"Select"}</button>`:stopChip(stop, isNext)}
               </li>
             `;
           }).join("")}
@@ -355,6 +363,14 @@
 
   function findJob(jobId) { return (typeof jobs !== "undefined" ? jobs : []).find(job => job.id === jobId) || null; }
   function findStop(job, stopId) { return Array.isArray(job?._stops) ? job._stops.find(stop => stop.id === stopId) || null : null; }
+  function msChooseStop(jobId,stopId) {
+    if(modalBusy || state.finalizing.has(jobId) || state.uploading.size || state.inflight.size) return;
+    const job=findJob(jobId),stop=findStop(job,stopId);
+    if(!job || !stop || stop.stop_type!=="drop" || !canWorkDrops(job) || fixedRoute(job) || !stopOpen(stop))return;
+    state.selectedStops.set(jobId,stopId);
+    rerender(jobId);
+    document.querySelector(".ms-current-stop")?.scrollIntoView({block:"nearest"});
+  }
 
   function rerender(jobId) {
     try { renderJobs(); } catch (error) { console.error(error); }
@@ -654,6 +670,6 @@
     msDrops, isMultiStopJob, msStopsError, msProgress, msLoadStopsForJobs, msFetchJobStops,
     msCardBadge, msCardDeliverySummary, msRenderRouteSection, msRenderStopWorkflow, msPhotoInput,
     msCompleteStop, msReportProblem, msFinalizeJob, msRetryLoad, msToggleProblem, msSaveDraft,
-    msNavigateStop, msOpenStopPhoto, msUploadStopPhoto, msViewStopPhoto, msFormatDeliverBy: formatDeliverBy
+    msChooseStop, msNavigateStop, msOpenStopPhoto, msUploadStopPhoto, msViewStopPhoto, msFormatDeliverBy: formatDeliverBy
   });
 })();
