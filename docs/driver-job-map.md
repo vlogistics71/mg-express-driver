@@ -1,0 +1,5 @@
+# Driver job route preview
+
+Lazy route dialog with assigned-job-only lookup, A/B/multi-stop labels, stop statuses, return stops and Google Maps links. No external map calls until a driver opens the map. No API or database changes. External directions link uses at most three intermediate waypoints for mobile browsers; individual Navigate links cover longer routes or missing addresses.
+
+The driver project has no dedicated Maps Embed API key currently. The in-app street map is disabled until an Embed-only browser key restricted to driver production and approved preview domains is configured in the `mg-driver-maps-embed-key` meta tag in `driver.html`. Do not use a server key or enable billed Maps APIs. Google requires a billing account even though Embed requests are free. See https://developers.google.com/maps/documentation/embed/get-api-key and https://developers.google.com/maps/documentation/urls/get-started. Without a key the dialog shows a stop list and free external navigation. Google Maps marker labels may differ from the stop list. Route is dispatch order, not current driver GPS or optimized path.

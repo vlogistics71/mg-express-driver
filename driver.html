@@ -1501,6 +1501,8 @@ body.mg-driver-jobs #activeJobs .mobile-cta{width:100%}
 .ms-drops .ms-select-stop[aria-pressed="true"]{background:#142b39;color:#38bdf8}
 .ms-drops .ms-select-stop:focus-visible{outline:2px solid #38bdf8;outline-offset:2px}
 </style>
+  <link rel="stylesheet" href="/driver-job-map.css?v=1">
+  <meta name="mg-driver-maps-embed-key" content="">
 </head>
 
 <body class="mg-driver-workspace mg-driver-jobs">
@@ -2950,7 +2952,7 @@ window.mgSupabaseClient = client;
           role="button"
           tabindex="0"
           onclick="openDashboardJob('${job.id}',Boolean(event.target.closest('.mobile-cta')))"
-          onkeydown="if(event.key==='Enter' || event.key===' '){event.preventDefault();openJobDetails('${job.id}');}"
+          onkeydown="if(event.target===this && (event.key==='Enter' || event.key===' ')){event.preventDefault();openJobDetails('${job.id}');}"
         >
           <div class="compact-top">
             <div class="compact-badges">
@@ -2990,6 +2992,7 @@ window.mgSupabaseClient = client;
             <div class="compact-stop" title="${escapeHtml(job.delivery_address || "")}">
               ${escapeHtml(msCardDeliverySummary(job) || locationSummary(job, "delivery"))}
             </div>
+            ${isProcessServeJob(job) ? "" : `<button class="mg-view-map" type="button" data-map-job="${escapeHtml(job.id)}" onclick="event.stopPropagation();mgOpenJobMap(this.dataset.mapJob,this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16M15 5v16"/></svg>View Map</button>`}
           </div>
 
           <div class="compact-meta">
@@ -3259,7 +3262,7 @@ window.mgSupabaseClient = client;
           </div>
         </div>
 
-        <div class="modal-section-title">Route</div>
+        <div class="modal-section-title mg-map-route-heading">Route <button class="mg-view-map" type="button" data-map-job="${escapeHtml(job.id)}" onclick="event.stopPropagation();mgOpenJobMap(this.dataset.mapJob,this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16M15 5v16"/></svg>View Map</button></div>
         <div class="route-stack">
           ${renderStopCard(job, "pickup", "Pickup")}
           <div class="modal-divider-arrow">↓</div>
@@ -4071,5 +4074,6 @@ window.mgSupabaseClient = client;
     })();
   </script>
 <!-- Regular delivery details now use a single page; no step navigation script. -->
+  <script src="/driver-job-map.js?v=1"></script>
   <script src="/menu.js?v=20261113-pullrefresh-v1"></script></body>
 </html>
