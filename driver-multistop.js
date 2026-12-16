@@ -228,6 +228,9 @@
                   ${title !== addr.street && addr.street ? '<span>' + esc(addr.street) + "</span>" : ""}
                   ${addr.cityLine ? '<span>' + esc(addr.cityLine) + "</span>" : ""}
                   ${deliverBy ? '<span class="ms-drop-meta">Deliver by ' + esc(deliverBy) + "</span>" : ""}
+                  ${stop.contact_name ? '<span class="ms-drop-meta">Contact: ' + esc(stop.contact_name) + '</span>' : ""}
+                  ${stop.contact_phone ? '<span class="ms-drop-meta">Phone: ' + esc(stop.contact_phone) + '</span>' : ""}
+                  ${stop.instructions ? '<span class="ms-drop-meta">Instructions: ' + esc(stop.instructions) + '</span>' : ""}
                   ${detail.map(line => '<span class="ms-drop-meta">' + esc(line) + "</span>").join("")}
                 </div>
                 ${stopChip(stop, isNext)}

@@ -1551,7 +1551,7 @@ body.mg-driver-jobs #activeJobs .mobile-cta{width:100%}
 
   <div id="toastWrap" class="toast-wrap"></div>
 
-  <script src="/driver-multistop.js?v=20261215-multistop-v1"></script>
+  <script src="/driver-multistop.js?v=20261216-deadline-notes"></script>
   <script>
     const client = supabase.createClient(
   "https://dczlucwfjayymlwbzzdi.supabase.co",
@@ -1834,6 +1834,62 @@ window.mgSupabaseClient = client;
       return parseTimestamp(job?.created_at);
     }
 
+    // Business schedules are Colorado wall-clock times, independent of device timezone.
+    const driverZone = "America/Denver";
+    const scheduleFormatter = new Intl.DateTimeFormat("en-CA",{timeZone:driverZone,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
+    function denverParts(ms) {
+      const p = Object.fromEntries(scheduleFormatter.formatToParts(new Date(ms)).map(x=>[x.type,x.value]));
+      return {day:p.year+"-"+p.month+"-"+p.day,time:p.hour+":"+p.minute};
+    }
+    function scheduleDay(value) {
+      const text=String(value||"").trim();
+      if(/^\d{4}-\d{2}-\d{2}$/.test(text)){
+        const ms=Date.parse(text+"T00:00:00Z");
+        return Number.isFinite(ms)&&new Date(ms).toISOString().slice(0,10)===text?text:"";
+      }
+      const ms=parseTimestamp(text);
+      return ms?denverParts(ms).day:"";
+    }
+    function scheduleClock(value) {
+      const text=String(value||"").trim();
+      const m=/^(\d{1,2}):(\d{2})(?::\d{2}(?:\.\d+)?)?\s*(AM|PM)?$/i.exec(text);
+      if(!m)return "";
+      let h=Number(m[1]),min=Number(m[2]);
+      if(min>59||h>23||(m[3]&&(h<1||h>12)))return "";
+      if(m[3])h=h%12+(m[3].toUpperCase()==="PM"?12:0);
+      return String(h).padStart(2,"0")+":"+m[2];
+    }
+    function denverTimestamp(day, time) {
+      if(!day||!time)return 0;
+      const wall=Date.parse(day+"T"+time+":00Z");
+      if(!Number.isFinite(wall))return 0;
+      // Denver is UTC-6 or UTC-7. Verify by round-tripping; never invent a DST-gap time.
+      for(const offset of [6,7]){
+        const ms=wall+offset*3600000;
+        const p=denverParts(ms);
+        if(p.day===day&&p.time===time)return ms;
+      }
+      return 0;
+    }
+    function rawDriverSchedule(job) {
+      const sources=[job?.special_instructions,job?.dispatch_notes].map(v=>String(v||"").replace(/\[MULTI-STOP ROUTE\][\s\S]*?\[\/MULTI-STOP ROUTE\]/gi,""));
+      const labels=(names)=>{
+        for(const source of sources)for(const line of source.split(/\r?\n/)){
+          const match=/^\s*([^:]+):\s*(.+?)\s*$/.exec(line);
+          if(match&&names.includes(match[1].trim().toLowerCase()))return match[2];
+        }
+        return "";
+      };
+      const day=[job?.scheduled_date,job?.requested_pickup_date,labels(["requested pickup date","preferred date"]),job?.scheduled_pickup_at,job?.requested_pickup_at,job?.estimated_delivery_start,job?.scheduled_at].map(scheduleDay).find(Boolean)||"";
+      const start=parseTimestamp(job?.estimated_delivery_start);
+      const end=parseTimestamp(job?.estimated_delivery_end);
+      const pickup=[job?.requested_pickup_time,job?.preferred_pickup_time,labels(["preferred pickup time","pickup time"]),start?denverParts(start).time:""].map(scheduleClock).find(Boolean)||"";
+      const delivery=[job?.estimated_delivery_time,job?.requested_delivery_time,job?.deliver_by_time,job?.preferred_delivery_time,labels(["deliver by time","deliver by"]),end?denverParts(end).time:""].map(scheduleClock).find(Boolean)||"";
+      const deliveryDay=[job?.requested_delivery_date,job?.scheduled_delivery_date].map(scheduleDay).find(Boolean)||day;
+      // Explicit saved end timestamp is a fallback when a calendar date is unavailable.
+      return {day,pickup,delivery,deliveryDay,start,end};
+    }
+
     function countdownInfo(job, nowMs = Date.now()) {
       const status = normalizeJobStatus(job);
 
@@ -1841,17 +1897,23 @@ window.mgSupabaseClient = client;
         return null;
       }
 
-      const hours = deliverySpeedHours(job);
-      if (!hours) {
-        return null;
+      const schedule=rawDriverSchedule(job);
+      const hours=deliverySpeedHours(job);
+      let deadlineMs=0;
+      if(schedule.delivery){
+        deadlineMs=denverTimestamp(schedule.deliveryDay,schedule.delivery);
+        if(!schedule.deliveryDay&&schedule.end&&denverParts(schedule.end).time===schedule.delivery)deadlineMs=schedule.end;
+        // A requested time without a resolvable date is not a valid countdown.
+        if(!deadlineMs)return null;
+      }else if(schedule.end){
+        deadlineMs=schedule.end;
+      }else if(hours){
+        const scheduledStart=denverTimestamp(schedule.day,schedule.pickup)||schedule.start;
+        if((schedule.day||schedule.pickup)&&!scheduledStart)return null;
+        const startMs=scheduledStart||countdownStartTimestamp(job);
+        if(startMs)deadlineMs=startMs+hours*3600000;
       }
-
-      const startMs = countdownStartTimestamp(job);
-      if (!startMs) {
-        return null;
-      }
-
-      const deadlineMs = startMs + (hours * 60 * 60 * 1000);
+      if(!deadlineMs)return null;
       const deltaMs = deadlineMs - nowMs;
       const absoluteMinutes = Math.max(0, Math.floor(Math.abs(deltaMs) / 60000));
       const remainingMinutes = Math.max(0, Math.floor(deltaMs / 60000));
@@ -1882,10 +1944,11 @@ window.mgSupabaseClient = client;
           : `${hoursLeft ? `${hoursLeft} hr ` : ""}${minutesLeft} min left`.trim();
 
       return {
-        dueLabel: new Date(deadlineMs).toLocaleTimeString([], {
-          hour: "numeric",
-          minute: "2-digit"
-        }),
+        dueLabel: new Intl.DateTimeFormat("en-US", {
+          timeZone:driverZone,
+          ...(denverParts(deadlineMs).day!==denverParts(nowMs).day?{month:"short",day:"numeric"}:{}),
+          hour:"numeric",minute:"2-digit"
+        }).format(new Date(deadlineMs)),
         leftLabel,
         severity
       };
@@ -2084,21 +2147,27 @@ window.mgSupabaseClient = client;
       ]);
       const info={pieces:"",weight:"",date:"",pickup:"",delivery:"",notes:""};
       const remaining=[];
-      for (const line of dispatchNotesValue(job).split(/\r?\n/)) {
+      // Keep the legacy summary if the stop list is unavailable. Actual drop notes
+      // are visible on the route rows once structured stops have loaded.
+      const rawNotes=dispatchNotesValue(job);
+      const displayNotes=isMultiStopJob(job)?rawNotes.replace(/\[MULTI-STOP ROUTE\][\s\S]*?\[\/MULTI-STOP ROUTE\]/gi,"\n"):rawNotes;
+      for (const line of displayNotes.split(/\r?\n/)) {
         const match=/^\s*([^:]+):\s*(.+?)\s*$/.exec(line);
-        const key=match && aliases.get(match[1].trim().toLowerCase());
-        if(key && !info[key]) info[key]=match[2];
-        else if(line.trim()) remaining.push(line);
+        const label=match?.[1].trim().toLowerCase();
+        const key=label&&aliases.get(label);
+        if(key){if(!info[key])info[key]=match[2];continue;}
+        if(/^\s*(?:calculated route miles|estimated miles|pickup-to-delivery driving miles):\s*\d+(?:\.\d+)?(?:\s*mi(?:les)?)?\s*$/i.test(line))continue;
+        if(label==="delivery contact" && (stopDisplayName(job,"delivery")===match[2] || (isMultiStopJob(job)&&job._stops.some(stop=>String(stop.contact_name||"").trim()===match[2]))))continue;
+        if(label==="pickup contact" && stopDisplayName(job,"pickup")===match[2])continue;
+        if(line.trim())remaining.push(line.trim());
       }
       info.pieces ||= fieldValue(job,["pieces","piece_count","pieces_count","number_of_pieces","boxes"]);
       info.weight ||= fieldValue(job,["weight","estimated_weight"]);
-      info.date ||= fieldValue(job,["requested_pickup_date","scheduled_date","scheduled_pickup_at","requested_pickup_at"]);
-      info.pickup ||= fieldValue(job,["requested_pickup_time","preferred_pickup_time"]);
-      info.delivery ||= fieldValue(job,["requested_delivery_time","deliver_by_time"]);
-      info.date=driverFriendlyDate(info.date);
-      info.pickup=driverFriendlyTime(info.pickup);
-      info.delivery=driverFriendlyTime(info.delivery);
-      info.notes=remaining.join("\n");
+      const schedule=rawDriverSchedule(job);
+      info.date=driverFriendlyDate(schedule.day||info.date);
+      info.pickup=driverFriendlyTime(schedule.pickup||info.pickup);
+      info.delivery=driverFriendlyTime(schedule.delivery||info.delivery);
+      info.notes=[...new Set(remaining)].join("\n");
       return info;
     }
 
@@ -3190,7 +3259,7 @@ window.mgSupabaseClient = client;
         </div>
 
         <div class="mg-detail-contact-row">
-        <div class="mg-desktop-notes">${renderMoreInfo(job)}</div>
+        <div class="mg-desktop-notes">${renderMoreInfo(job,info.notes)}</div>
         <div class="mg-mobile-notes">${renderMoreInfo(job,info.notes)}</div>
 
         <div class="compact-actions">
