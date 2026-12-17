@@ -659,10 +659,7 @@
   async function msViewStopPhoto(stopId) {
     const photo = state.photos[stopId] || readStoredPhoto(stopId);
     if (!photo) return;
-    if (photo.previewUrl) { window.open(photo.previewUrl, "_blank"); return; }
-    const url = await signedDeliveryPhotoUrl(photo.path);
-    if (url) window.open(url, "_blank");
-    else showToast("Photo preview unavailable right now.", "error");
+    void window.showProofPreview("Stop Photo", () => photo.previewUrl || signedDeliveryPhotoUrl(photo.path));
   }
 
   function msPhotoInput(job) {
