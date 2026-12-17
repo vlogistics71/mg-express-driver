@@ -1501,6 +1501,7 @@ body.mg-driver-jobs #activeJobs .mobile-cta{width:100%}
 .ms-drops .ms-select-stop[aria-pressed="true"]{background:#142b39;color:#38bdf8}
 .ms-drops .ms-select-stop:focus-visible{outline:2px solid #38bdf8;outline-offset:2px}
 </style>
+<link rel="stylesheet" href="/driver-route-preview.css?v=20261216-free-embed">
 </head>
 
 <body class="mg-driver-workspace mg-driver-jobs">
@@ -1560,6 +1561,7 @@ body.mg-driver-jobs #activeJobs .mobile-cta{width:100%}
   <div id="toastWrap" class="toast-wrap"></div>
 
   <script src="/driver-multistop.js?v=20261216-flexible-stops"></script>
+  <script src="/driver-route-preview.js?v=20261216-free-embed"></script>
   <script>
     const client = supabase.createClient(
   "https://dczlucwfjayymlwbzzdi.supabase.co",
@@ -3266,6 +3268,7 @@ window.mgSupabaseClient = client;
           ${usesStopRoute ? msRenderRouteSection(job) : renderStopCard(job, "delivery", "Delivery")}
         </div>
 
+        <section class="mg-driver-map-preview" id="mgDriverMapPreview" aria-label="Route preview"></section>
         <div class="mg-detail-contact-row">
         <div class="mg-desktop-notes">${renderMoreInfo(job,info.notes)}</div>
         <div class="mg-mobile-notes">${renderMoreInfo(job,info.notes)}</div>
@@ -3315,6 +3318,7 @@ window.mgSupabaseClient = client;
       const recipient = document.getElementById("podRecipientModal-" + job.id);
       if (recipient) recipient.value = previousRecipient;
       jobModalContent.dataset.multistop = multiStop ? "true" : "false";
+      window.MGDriverRoutePreview?.attach(document.getElementById("mgDriverMapPreview"),job);
     }
 
     function openJobDetails(jobId) {
