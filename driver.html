@@ -1502,6 +1502,12 @@ body.mg-driver-jobs #activeJobs .mobile-cta{width:100%}
 .ms-drops .ms-select-stop:focus-visible{outline:2px solid #38bdf8;outline-offset:2px}
 </style>
 <link rel="stylesheet" href="/driver-route-preview.css?v=20261216-expanded-map">
+<style id="mg-photo-source-style">
+#jobModalContent .mg-photo-source{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;grid-column:1/-1}
+#jobModalContent .mg-photo-source .action{min-width:0;width:100%;min-height:44px;padding:8px 6px;font-size:13px}
+#jobModalContent .photo-actions{flex-wrap:wrap}
+#jobModalContent .photo-actions .action{min-width:0;white-space:normal}
+</style>
 </head>
 
 <body class="mg-driver-workspace mg-driver-jobs">
@@ -1560,7 +1566,7 @@ body.mg-driver-jobs #activeJobs .mobile-cta{width:100%}
 
   <div id="toastWrap" class="toast-wrap"></div>
 
-  <script src="/driver-multistop.js?v=20261216-flexible-stops"></script>
+  <script src="/driver-multistop.js?v=20261216-camera-roll"></script>
   <script src="/driver-route-preview.js?v=20261216-wider-zoom"></script>
   <script>
     const client = supabase.createClient(
@@ -2247,7 +2253,7 @@ window.mgSupabaseClient = client;
       `;
     }
 
-    function openPhotoPicker(jobId, type, buttonElement) {
+    function openPhotoPicker(jobId, type, buttonElement, source = "camera") {
       if (modalBusy) return;
       const input = document.getElementById(type + "File-" + jobId);
       if (!input) {
@@ -2257,6 +2263,8 @@ window.mgSupabaseClient = client;
       // Do not disable the button while the native camera is open: cancel may
       // not fire a change event, leaving the driver unable to retry.
       pendingPhotoButton = buttonElement || null;
+      if (source === "gallery") input.removeAttribute("capture");
+      else input.setAttribute("capture", "environment");
       input.value = "";
       input.click();
     }
@@ -2331,9 +2339,10 @@ window.mgSupabaseClient = client;
 
       if (!url) {
         return `
-          <button class="action photo-button" type="button" onclick="openStagePhotoPicker('${job.id}',this)">
-            📷 Add ${stage === "pickup" ? "Pickup" : "Delivery"} Photo (optional)
-          </button>
+          <div class="mg-photo-source">
+            <button class="action photo-button" type="button" onclick="openStagePhotoPicker('${job.id}',this,'camera')">📷 Take Photo</button>
+            <button class="action photo-button" type="button" onclick="openStagePhotoPicker('${job.id}',this,'gallery')">Choose Photo</button>
+          </div>
         `;
       }
 
@@ -2341,7 +2350,8 @@ window.mgSupabaseClient = client;
         <div class="photo-added">✓ Photo Added</div>
         <div class="photo-actions">
           <button class="action directions" type="button" onclick="viewStagePhoto('${job.id}')">View Photo</button>
-          <button class="action photo-button" type="button" onclick="openStagePhotoPicker('${job.id}',this)">Retake Photo</button>
+          <button class="action photo-button" type="button" onclick="openStagePhotoPicker('${job.id}',this,'camera')">Retake Photo</button>
+          <button class="action photo-button" type="button" onclick="openStagePhotoPicker('${job.id}',this,'gallery')">Choose Photo</button>
         </div>
       `;
     }
@@ -2389,14 +2399,14 @@ window.mgSupabaseClient = client;
       left.className = "detail-summary-value countdown-inline deadline-badge deadline-" + countdown.severity;
     }
 
-    function openStagePhotoPicker(jobId, buttonElement) {
+    function openStagePhotoPicker(jobId, buttonElement, source = "camera") {
       const selectedJob = getSelectedJob(jobId);
       if (!selectedJob?.id) return;
 
       const stage = photoStageForJob(selectedJob);
       if (!stage) return;
 
-      openPhotoPicker(jobId, stage, buttonElement);
+      openPhotoPicker(jobId, stage, buttonElement, source);
     }
 
     window.openStagePhotoPicker = openStagePhotoPicker;
