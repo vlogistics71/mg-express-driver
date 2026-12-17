@@ -27,11 +27,23 @@
    for(let start=0;start<points.length-1;start+=4)list.push({start,end:Math.min(start+4,points.length-1),points:points.slice(start,start+5)});
    return list;
  }
- function url(part,key){
+ // Conservative mileage-based framing: leave room around the route on narrow phones.
+ // No extra geocoding or routing requests. Missing distances keep Google auto-fit.
+ function routeZoom(distance){
+   const n=Number(distance);
+   return Number.isFinite(n)&&n>0?Math.max(1,Math.min(15,Math.floor(Math.log2(14000/n)))):null;
+ }
+ function segmentMiles(job,part,total,count){
+   if(count===1)return total;
+   const rows=(job._stops||[]).filter(s=>s.stop_type==="drop").slice().sort((a,b)=>Number(a.sequence)-Number(b.sequence)).slice(part.start,part.end);
+   if(rows.length===part.end-part.start&&rows.every(s=>clean(s.leg_miles)&&Number.isFinite(Number(s.leg_miles))&&Number(s.leg_miles)>=0))return rows.reduce((a,s)=>a+Number(s.leg_miles),0);
+   return null;
+ }
+ function url(part,key,zoom=null){
    if(!part||part.points.length<2)return "";
    const path=key?"https://www.google.com/maps/embed/v1/directions":"https://www.google.com/maps/dir/";
    const u=new URL(path),p=part.points;
-   if(key){u.searchParams.set("key",key);u.searchParams.set("mode","driving");}
+   if(key){u.searchParams.set("key",key);u.searchParams.set("mode","driving");if(Number.isInteger(zoom)&&zoom>=0&&zoom<=21)u.searchParams.set("zoom",String(zoom));}
    else {u.searchParams.set("api","1");u.searchParams.set("travelmode","driving");}
    u.searchParams.set("origin",p[0]);u.searchParams.set("destination",p[p.length-1]);
    if(p.length>2)u.searchParams.set("waypoints",p.slice(1,-1).join("|"));
@@ -71,6 +83,7 @@
    const toggle=node("button","mg-driver-map-button","Show map");toggle.type="button";toggle.setAttribute("aria-expanded","false");
    header.append(title,toggle);
    const total=miles(job);
+   const embedUrl=(part,key)=>url(part,key,routeZoom(segmentMiles(job,part,total,parts.length)));
    const summary=node("div","mg-driver-map-summary",[(total?total.toFixed(1)+" mi · saved route":""),(points.length-1)+" drop"+(points.length===2?"":"s")].filter(Boolean).join(" · "));
    const map=node("div","mg-driver-map-frame");map.classList.toggle("mg-driver-map-expanded",expanded);map.hidden=true;
    const status=node("p","mg-driver-map-note","");status.hidden=true;status.setAttribute("role","status");
@@ -86,7 +99,7 @@
      const part=parts[current];preference.current=current;open.href=url(part,"");
      label.textContent="Route "+(current+1)+" / "+parts.length+" · drops "+(part.start+1)+"–"+part.end;
      prev.disabled=current===0;next.disabled=current===parts.length-1;
-     if(iframe&&loaded)iframe.src=url(part,iframe.dataset.key);
+     if(iframe&&loaded)iframe.src=embedUrl(part,iframe.dataset.key);
    }
    async function show(){
      if(busy)return;
@@ -96,7 +109,7 @@
        const key=await config();if(!host.isConnected)return;
        if(!key){status.textContent="In-page map setup is pending. Open in Google Maps for the full route and drive time.";status.hidden=false;return;}
        iframe=node("iframe","mg-driver-map-iframe");iframe.title="Driving route preview";iframe.referrerPolicy="strict-origin-when-cross-origin";iframe.allowFullscreen=true;iframe.loading="lazy";iframe.dataset.key=key;
-       iframe.src=url(parts[current],key);map.replaceChildren(iframe);map.hidden=false;loaded=true;
+       iframe.src=embedUrl(parts[current],key);map.replaceChildren(iframe);map.hidden=false;loaded=true;
        toggle.setAttribute("aria-expanded","true");expand.hidden=false;status.hidden=false;status.textContent="Preview follows dispatch stop order. Drive time and route may differ from the saved job mileage.";
      }finally{busy=false;toggle.disabled=false;toggle.textContent=loaded&&!map.hidden?"Hide map":"Show map";}
    }
@@ -107,5 +120,5 @@
    updatePart();
    if(preference.visible)void show();
  }
- return {stops,segments,url,miles,attach,reset,defaultView};
+ return {stops,segments,url,miles,attach,reset,defaultView,routeZoom,segmentMiles};
 });
