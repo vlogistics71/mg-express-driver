@@ -1501,7 +1501,7 @@ body.mg-driver-jobs #activeJobs .mobile-cta{width:100%}
 .ms-drops .ms-select-stop[aria-pressed="true"]{background:#142b39;color:#38bdf8}
 .ms-drops .ms-select-stop:focus-visible{outline:2px solid #38bdf8;outline-offset:2px}
 </style>
-<link rel="stylesheet" href="/driver-route-preview.css?v=20261216-free-embed">
+<link rel="stylesheet" href="/driver-route-preview.css?v=20261216-expanded-map">
 </head>
 
 <body class="mg-driver-workspace mg-driver-jobs">
@@ -1561,7 +1561,7 @@ body.mg-driver-jobs #activeJobs .mobile-cta{width:100%}
   <div id="toastWrap" class="toast-wrap"></div>
 
   <script src="/driver-multistop.js?v=20261216-flexible-stops"></script>
-  <script src="/driver-route-preview.js?v=20261216-free-embed"></script>
+  <script src="/driver-route-preview.js?v=20261216-expanded-map"></script>
   <script>
     const client = supabase.createClient(
   "https://dczlucwfjayymlwbzzdi.supabase.co",
@@ -3343,6 +3343,7 @@ window.mgSupabaseClient = client;
 
     function closeJobDetails(force = false) {
       if (modalBusy && !force) return;
+      window.MGDriverRoutePreview?.reset();
 
       selectedJobId = null;
       selectedJob = null;
