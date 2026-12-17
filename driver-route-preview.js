@@ -62,7 +62,7 @@
  }
  let configPromise=null;
  let viewPreference=null;
- function defaultView(){return {visible:true,expanded:true,current:0};}
+ function defaultView(){return {visible:false,expanded:true,current:0};}
  function reset(){viewPreference=null;}
  function config(){
    if(!configPromise)configPromise=fetch("/.netlify/functions/driver-map-embed-config",{credentials:"same-origin",cache:"no-store"}).then(r=>r.ok?r.json():{}).then(x=>clean(x.apiKey)).catch(()=> "").then(key=>{if(!key)configPromise=null;return key;});
@@ -78,47 +78,45 @@
    const signature=JSON.stringify([job.id,points]);
    if(viewPreference?.signature!==signature)viewPreference={signature,...defaultView()};
    const preference=viewPreference;
-   let current=preference.current,loaded=false,busy=false,expanded=preference.expanded,iframe=null;
-   const header=node("div","mg-driver-map-head"),title=node("strong","","Route Preview");
-   const toggle=node("button","mg-driver-map-button","Show map");toggle.type="button";toggle.setAttribute("aria-expanded","false");
-   header.append(title,toggle);
+   let current=preference.current,loaded=false,busy=false,iframe=null;
+   const dropdown=node("details","mg-driver-map-dropdown");
+   const header=node("summary","mg-driver-map-head");
+   header.append(node("strong","","Map"),node("span","mg-driver-map-chevron"));
+   header.lastChild.setAttribute("aria-hidden","true");
+   const body=node("div","mg-driver-map-body");
    const total=miles(job);
    const embedUrl=(part,key)=>url(part,key,routeZoom(segmentMiles(job,part,total,parts.length)));
-   const summary=node("div","mg-driver-map-summary",[(total?total.toFixed(1)+" mi · saved route":""),(points.length-1)+" drop"+(points.length===2?"":"s")].filter(Boolean).join(" · "));
-   const map=node("div","mg-driver-map-frame");map.classList.toggle("mg-driver-map-expanded",expanded);map.hidden=true;
+   const map=node("div","mg-driver-map-frame mg-driver-map-expanded");map.hidden=true;
    const status=node("p","mg-driver-map-note","");status.hidden=true;status.setAttribute("role","status");
    const actions=node("div","mg-driver-map-actions");
    const open=node("a","mg-driver-map-button","Open in Google Maps");open.target="_blank";open.rel="noopener noreferrer";
-   const expand=node("button","mg-driver-map-button",expanded?"Collapse":"Expand");expand.type="button";expand.hidden=true;
    const pager=node("div","mg-driver-map-pager");pager.hidden=parts.length===1;
    const prev=node("button","mg-driver-map-button","Previous");prev.type="button";
    const next=node("button","mg-driver-map-button","Next");next.type="button";
    const label=node("span","","");pager.append(prev,label,next);
-   actions.append(open,expand);host.append(header,summary,pager,map,status,actions);
+   actions.append(open);body.append(pager,map,status,actions);dropdown.append(header,body);host.replaceChildren(dropdown);
    function updatePart(){
      const part=parts[current];preference.current=current;open.href=url(part,"");
-     label.textContent="Route "+(current+1)+" / "+parts.length+" · drops "+(part.start+1)+"–"+part.end;
+     label.textContent="Route "+(current+1)+" / "+parts.length;
      prev.disabled=current===0;next.disabled=current===parts.length-1;
      if(iframe&&loaded)iframe.src=embedUrl(part,iframe.dataset.key);
    }
    async function show(){
-     if(busy)return;
-     if(loaded){map.hidden=!map.hidden;preference.visible=!map.hidden;toggle.textContent=map.hidden?"Show map":"Hide map";toggle.setAttribute("aria-expanded",String(!map.hidden));expand.hidden=map.hidden;return;}
-     busy=true;preference.visible=true;toggle.disabled=true;toggle.textContent="Loading…";
+     if(busy||loaded||!dropdown.open)return;
+     busy=true;status.hidden=false;status.textContent="Loading map…";
      try{
        const key=await config();if(!host.isConnected)return;
-       if(!key){status.textContent="In-page map setup is pending. Open in Google Maps for the full route and drive time.";status.hidden=false;return;}
+       if(!key){status.textContent="Map unavailable. Use Open in Google Maps.";return;}
        iframe=node("iframe","mg-driver-map-iframe");iframe.title="Driving route preview";iframe.referrerPolicy="strict-origin-when-cross-origin";iframe.allowFullscreen=true;iframe.loading="lazy";iframe.dataset.key=key;
-       iframe.src=embedUrl(parts[current],key);map.replaceChildren(iframe);map.hidden=false;loaded=true;
-       toggle.setAttribute("aria-expanded","true");expand.hidden=false;status.hidden=false;status.textContent="Preview follows dispatch stop order. Drive time and route may differ from the saved job mileage.";
-     }finally{busy=false;toggle.disabled=false;toggle.textContent=loaded&&!map.hidden?"Hide map":"Show map";}
+       iframe.src=embedUrl(parts[current],key);map.replaceChildren(iframe);map.hidden=false;loaded=true;status.hidden=true;status.textContent="";
+     }finally{busy=false;}
    }
-   toggle.addEventListener("click",show);
-   expand.addEventListener("click",()=>{expanded=!expanded;preference.expanded=expanded;map.classList.toggle("mg-driver-map-expanded",expanded);expand.textContent=expanded?"Collapse":"Expand";});
+   dropdown.addEventListener("toggle",()=>{if(!host.isConnected)return;preference.visible=dropdown.open;if(dropdown.open)void show();});
    prev.addEventListener("click",()=>{if(current>0){current--;updatePart();}});
    next.addEventListener("click",()=>{if(current<parts.length-1){current++;updatePart();}});
    updatePart();
-   if(preference.visible)void show();
+   dropdown.open=preference.visible;
+   if(dropdown.open)void show();
  }
  return {stops,segments,url,miles,attach,reset,defaultView,routeZoom,segmentMiles};
 });
