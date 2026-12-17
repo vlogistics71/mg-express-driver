@@ -1521,7 +1521,15 @@ body.mg-driver-jobs #activeJobs .mobile-cta{width:100%}
 </style>
 <style id="mg-pod-signature-style">
 .mg-pod-signature{margin:10px 0 12px}
-.mg-pod-signature .mg-signature-label{font-size:13px;font-weight:700;margin-bottom:6px}
+.mg-pod-signature>summary{display:flex;align-items:center;gap:8px;list-style:none;min-height:44px;padding:10px 12px;border:1px solid var(--line,#8295a7);border-radius:9px;cursor:pointer;font-size:13px;font-weight:700;color:inherit}
+.mg-pod-signature>summary::-webkit-details-marker{display:none}
+.mg-pod-signature>summary:focus-visible{outline:2px solid #38bdf8;outline-offset:2px}
+.mg-pod-signature .mg-signature-status{margin-left:auto;font-size:12px;font-weight:600;white-space:nowrap}
+.mg-pod-signature[data-signed="true"] .mg-signature-status{color:#22a06b}
+.mg-pod-signature .mg-signature-chevron{width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin:0 2px 4px 4px;flex-shrink:0}
+.mg-pod-signature[open] .mg-signature-chevron{transform:rotate(225deg);margin-top:5px}
+.mg-pod-signature .mg-signature-body{padding-top:8px}
+.mg-pod-signature:not([open]) .mg-signature-body{display:none!important}
 .mg-pod-signature .mg-signature-tools{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:5px;font-size:12px}
 .mg-pod-signature canvas{display:block;width:100%;height:112px;background:#fff;border:1px solid #8295a7;border-radius:9px;touch-action:none;cursor:crosshair}
 .mg-pod-signature .mg-signature-clear{min-height:40px;padding:5px 14px;border:1px solid currentColor;background:transparent;color:inherit;border-radius:8px;cursor:pointer}
@@ -3298,6 +3306,13 @@ window.mgSupabaseClient = client;
     window.viewServeEvidence = viewServeEvidence;
 
     const deliverySignatureDrafts = new Map();
+    function refreshDeliverySignatureStatus(jobId,draft) {
+      const host=document.getElementById("deliverySignature-"+jobId);
+      if(!host)return;
+      host.dataset.signed=String(draft.ink);
+      const status=host.querySelector(".mg-signature-status");
+      if(status)status.textContent=draft.ink?"✓ Added":"Optional";
+    }
     function mountDeliverySignature(jobId) {
       const host = document.getElementById("deliverySignature-" + jobId);
       if (!host) return;
@@ -3308,7 +3323,7 @@ window.mgSupabaseClient = client;
         canvas.setAttribute("aria-label", "Customer signature drawing area");
         const ctx = canvas.getContext("2d");
         if (!ctx) { host.textContent = "Signature pad unavailable. Delivery can still be completed."; return; }
-        draft = { canvas, ctx, ink: false, pointer: null, uploadedPath: "" };
+        draft = { canvas, ctx, ink: false, pointer: null, uploadedPath: "", expanded: false };
         deliverySignatureDrafts.set(jobId, draft);
         const point = e => {
           const rect = canvas.getBoundingClientRect();
@@ -3330,16 +3345,21 @@ window.mgSupabaseClient = client;
           ctx.strokeStyle="#111827";ctx.lineWidth=5;ctx.lineCap="round";ctx.lineJoin="round";
           ctx.lineTo(x,y);ctx.stroke();ctx.beginPath();ctx.moveTo(x,y);
           draft.ink=true;draft.uploadedPath="";
+          refreshDeliverySignatureStatus(jobId,draft);
         });
         for (const name of ["pointerup","pointercancel","lostpointercapture"]) {
           canvas.addEventListener(name,e=>{if(draft.pointer===e.pointerId)draft.pointer=null;});
         }
       }
+      host.open=draft.expanded;
+      host.addEventListener("toggle",()=>{if(host.isConnected)draft.expanded=host.open;});
+      refreshDeliverySignatureStatus(jobId,draft);
       host.querySelector(".mg-signature-canvas").append(draft.canvas);
       host.querySelector(".mg-signature-clear").addEventListener("click",()=>{
         if(modalBusy)return;
         draft.ctx.clearRect(0,0,draft.canvas.width,draft.canvas.height);
         draft.ink=false;draft.pointer=null;draft.uploadedPath="";
+        refreshDeliverySignatureStatus(jobId,draft);
       });
     }
 
@@ -3451,11 +3471,13 @@ window.mgSupabaseClient = client;
                   >
                 </label>
               </div>
-              <div class="mg-pod-signature" id="deliverySignature-${job.id}">
-                <div class="mg-signature-label">Customer Signature (Optional)</div>
-                <div class="mg-signature-canvas"></div>
-                <div class="mg-signature-tools"><span>Customer signs here using their finger.</span><button class="mg-signature-clear" type="button">Clear</button></div>
-              </div>
+              <details class="mg-pod-signature" id="deliverySignature-${job.id}">
+                <summary><span>Customer Signature</span><span class="mg-signature-status" aria-live="polite">Optional</span><span class="mg-signature-chevron" aria-hidden="true"></span></summary>
+                <div class="mg-signature-body">
+                  <div class="mg-signature-canvas"></div>
+                  <div class="mg-signature-tools"><span>Customer signs here using their finger or mouse.</span><button class="mg-signature-clear" type="button">Clear</button></div>
+                </div>
+              </details>
             ` : ""}
             ${usesStopWorkflow ? msRenderStopWorkflow(job) : `
             <div class="workflow-grid">
