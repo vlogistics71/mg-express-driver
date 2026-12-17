@@ -256,13 +256,14 @@
       return '<div class="photo-added ms-photo-status">Uploading photo…</div>';
     }
     if (!photo) {
-      return `<button class="action photo-button" type="button" onclick="msOpenStopPhoto('${job.id}','${stop.id}',this)">📷 Add Photo (optional)</button>`;
+      return `<div class="mg-photo-source"><button class="action photo-button" type="button" onclick="msOpenStopPhoto('${job.id}','${stop.id}',this,'camera')">📷 Take Photo</button><button class="action photo-button" type="button" onclick="msOpenStopPhoto('${job.id}','${stop.id}',this,'gallery')">Choose Photo</button></div>`;
     }
     return `
       <div class="photo-added ms-photo-status">✓ Photo added</div>
       <div class="photo-actions">
         <button class="action directions" type="button" onclick="msViewStopPhoto('${stop.id}')">View Photo</button>
-        <button class="action photo-button" type="button" onclick="msOpenStopPhoto('${job.id}','${stop.id}',this)">Retake Photo</button>
+        <button class="action photo-button" type="button" onclick="msOpenStopPhoto('${job.id}','${stop.id}',this,'camera')">Retake Photo</button>
+        <button class="action photo-button" type="button" onclick="msOpenStopPhoto('${job.id}','${stop.id}',this,'gallery')">Choose Photo</button>
       </div>
     `;
   }
@@ -598,11 +599,13 @@
     return null;
   }
 
-  function msOpenStopPhoto(jobId, stopId, button) {
+  function msOpenStopPhoto(jobId, stopId, button, source = "camera") {
     if (modalBusy || state.uploading.has(stopId)) return;
     const input = document.getElementById("msPhotoFile-" + jobId);
     if (!input) { showJobMessage(jobId, "Photo picker unavailable. Reopen this job and try again.", "error"); return; }
     state.photoTarget = { jobId, stopId, button: button || null };
+    if (source === "gallery") input.removeAttribute("capture");
+    else input.setAttribute("capture", "environment");
     input.value = "";
     input.click();
   }
