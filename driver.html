@@ -1508,6 +1508,17 @@ body.mg-driver-jobs #activeJobs .mobile-cta{width:100%}
 #jobModalContent .photo-actions{flex-wrap:wrap}
 #jobModalContent .photo-actions .action{min-width:0;white-space:normal}
 </style>
+<style id="mg-inline-proof-preview">
+#mgProofPreview{box-sizing:border-box;width:min(94vw,780px);max-width:94vw;max-height:90vh;max-height:90dvh;margin:auto;padding:0;border:1px solid #405364;border-radius:14px;background:#131b24;color:#f2f6fa;overflow:auto;box-shadow:0 16px 60px #0008}
+#mgProofPreview::backdrop{background:rgba(0,0,0,.8)}
+#mgProofPreview .mg-proof-header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-bottom:1px solid #405364}
+#mgProofPreview .mg-proof-title{font-size:16px;margin:0;color:inherit}
+#mgProofPreview .mg-proof-close{min-height:44px;min-width:44px;border:1px solid #405364;border-radius:9px;background:#1a2b38;color:#f2f6fa;font-size:22px;cursor:pointer}
+#mgProofPreview .mg-proof-body{padding:10px;text-align:center}
+#mgProofPreview img{display:block;max-width:100%;width:auto;height:auto;max-height:70vh;max-height:70dvh;margin:0 auto;object-fit:contain;border-radius:8px}
+#mgProofPreview img[hidden],#mgProofPreview [hidden]{display:none!important}
+#mgProofPreview .mg-proof-status{padding:14px 6px;color:#d4dce5;font-size:14px;line-height:1.45}
+</style>
 </head>
 
 <body class="mg-driver-workspace mg-driver-jobs">
@@ -1564,9 +1575,19 @@ body.mg-driver-jobs #activeJobs .mobile-cta{width:100%}
     </div>
   </div>
 
+  <dialog id="mgProofPreview" aria-labelledby="mgProofTitle">
+    <div class="mg-proof-header">
+      <h2 id="mgProofTitle" class="mg-proof-title">Photo Preview</h2>
+      <button id="mgProofClose" class="mg-proof-close" type="button" aria-label="Close photo preview" autofocus>×</button>
+    </div>
+    <div class="mg-proof-body">
+      <p id="mgProofStatus" class="mg-proof-status" role="status" aria-live="polite">Loading photo…</p>
+      <img id="mgProofImage" alt="Delivery proof photo" hidden>
+    </div>
+  </dialog>
   <div id="toastWrap" class="toast-wrap"></div>
 
-  <script src="/driver-multistop.js?v=20261216-camera-roll"></script>
+  <script src="/driver-multistop.js?v=20261216-inline-preview"></script>
   <script src="/driver-route-preview.js?v=20261216-wider-zoom"></script>
   <script>
     const client = supabase.createClient(
@@ -2335,9 +2356,9 @@ window.mgSupabaseClient = client;
       const stage = photoStageForJob(job);
       if (!stage) return "";
 
-      const url = workflowStagePhotoUrl(job);
+      const path = job[stage + "_photo_url"];
 
-      if (!url) {
+      if (!path) {
         return `
           <div class="mg-photo-source">
             <button class="action photo-button" type="button" onclick="openStagePhotoPicker('${job.id}',this,'camera')">📷 Take Photo</button>
@@ -2356,14 +2377,65 @@ window.mgSupabaseClient = client;
       `;
     }
 
+    const proofDialog = document.getElementById("mgProofPreview");
+    const proofImage = document.getElementById("mgProofImage");
+    const proofStatus = document.getElementById("mgProofStatus");
+    const proofTitle = document.getElementById("mgProofTitle");
+    const proofClose = document.getElementById("mgProofClose");
+    let proofRequest = 0;
+    let proofPreviousFocus = null;
+
+    function clearProofPreview() {
+      ++proofRequest;
+      proofImage.onload = null;
+      proofImage.onerror = null;
+      proofImage.removeAttribute("src");
+      proofImage.hidden = true;
+      proofStatus.hidden = false;
+    }
+
+    function closeProofPreview() {
+      if (proofDialog.open) proofDialog.close();
+      clearProofPreview();
+      if (proofPreviousFocus?.isConnected && !jobModal.hidden) proofPreviousFocus.focus();
+      proofPreviousFocus = null;
+    }
+
+    proofClose.addEventListener("click", closeProofPreview);
+    proofDialog.addEventListener("cancel", event => { event.preventDefault(); closeProofPreview(); });
+    proofDialog.addEventListener("click", event => { if (event.target === proofDialog) closeProofPreview(); });
+
+    async function showProofPreview(title, getUrl) {
+      if (jobModal.hidden) return;
+      if (!proofDialog.open) proofPreviousFocus = document.activeElement;
+      clearProofPreview();
+      const request = proofRequest;
+      proofTitle.textContent = title || "Photo Preview";
+      proofImage.alt = title || "Proof photo";
+      proofStatus.textContent = "Loading photo…";
+      if (!proofDialog.open) proofDialog.showModal();
+      proofClose.focus();
+      const stillOpen = () => request === proofRequest && proofDialog.open && !jobModal.hidden;
+      const fail = () => { if (stillOpen()) { proofImage.hidden = true; proofStatus.hidden = false; proofStatus.textContent = "Photo could not be loaded. Close this preview and try View Photo again."; } };
+      try {
+        const url = await getUrl();
+        if (!stillOpen()) return;
+        if (!url || !/^(https:|blob:)/i.test(url)) { fail(); return; }
+        proofImage.onload = () => { if (stillOpen()) { proofImage.hidden = false; proofStatus.hidden = true; } };
+        proofImage.onerror = fail;
+        proofImage.src = url;
+      } catch (_) { fail(); }
+    }
+    window.showProofPreview = showProofPreview;
+
     function viewStagePhoto(jobId) {
       const selectedJob = getSelectedJob(jobId);
-      if (!selectedJob?.id) return;
-
-      const url = workflowStagePhotoUrl(selectedJob);
-      if (!url) return;
-
-      window.open(url, "_blank");
+      if (!selectedJob?.id || selectedJobId !== jobId) return;
+      const stage = photoStageForJob(selectedJob);
+      if (!stage) return;
+      const path = selectedJob[stage + "_photo_url"];
+      if (!path) { showToast("Photo preview unavailable.", "error"); return; }
+      void showProofPreview(stage === "pickup" ? "Pickup Photo" : "Delivery Photo", () => signedDeliveryPhotoUrl(path));
     }
 
     window.viewStagePhoto = viewStagePhoto;
@@ -3211,9 +3283,10 @@ window.mgSupabaseClient = client;
     window.openServePdf = openServePdf;
 
     async function viewServeEvidence(path) {
-      const result=await client.storage.from("process-serve-evidence").createSignedUrl(path,300);
-      if(result.error){showToast(result.error.message,"error");return}
-      window.open(result.data.signedUrl,"_blank");
+      void showProofPreview("Photo Evidence", async () => {
+        const result=await client.storage.from("process-serve-evidence").createSignedUrl(path,300);
+        return result.error ? "" : result.data?.signedUrl;
+      });
     }
     window.viewServeEvidence = viewServeEvidence;
 
@@ -3336,6 +3409,7 @@ window.mgSupabaseClient = client;
       if (!job) return;
 
       if (selectedJobId && selectedJobId !== jobId) {
+        closeProofPreview();
         jobModalContent.innerHTML = "";
       }
 
@@ -3353,6 +3427,7 @@ window.mgSupabaseClient = client;
 
     function closeJobDetails(force = false) {
       if (modalBusy && !force) return;
+      closeProofPreview();
       window.MGDriverRoutePreview?.reset();
 
       selectedJobId = null;
