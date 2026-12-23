@@ -1612,6 +1612,7 @@ body.mg-driver-jobs #activeJobs .mobile-cta{width:100%}
 
   <script src="/driver-multistop.js?v=20261216-inline-preview"></script>
   <script src="/driver-route-preview.js?v=20261217-map-dropdown"></script>
+  <script src="/airport-driver-documents.js?v=1"></script>
   <script>
     const client = supabase.createClient(
   "https://dczlucwfjayymlwbzzdi.supabase.co",
@@ -3451,6 +3452,7 @@ window.mgSupabaseClient = client;
         <div class="detail-summary-grid mg-original-summary">${summaryGrid}</div>
         <div class="detail-summary-grid mg-slim-summary">${[renderSummaryItem("Service",serviceLevel),renderSummaryItem("Speed",speed)].filter(Boolean).join("")}</div>
         ${renderDriverSchedule(info)}
+        ${String(job.special_instructions||"").includes("AIRPORT PICKUP — DISPATCH VERIFICATION REQUIRED") && state!=="delivered" ? '<section id="mgAirportDriverDocuments" class="modal-item"><div class="modal-label">Airport Pickup Documents</div></section>' : ""}
 
         <div class="detail-summary-grid" id="jobCountdownWrap-${job.id}" ${countdown ? "" : "hidden"}>
           <div class="detail-summary-item">
@@ -3530,6 +3532,7 @@ window.mgSupabaseClient = client;
       if (showDeliveryProof) mountDeliverySignature(job.id);
       jobModalContent.dataset.multistop = multiStop ? "true" : "false";
       window.MGDriverRoutePreview?.attach(document.getElementById("mgDriverMapPreview"),job);
+      window.MGAirportDriverDocuments?.attach(document.getElementById("mgAirportDriverDocuments"),job,async()=> (await client.auth.getSession()).data?.session?.access_token);
     }
 
     function openJobDetails(jobId) {
