@@ -581,8 +581,8 @@ body.mg-driver-completed .refresh{min-height:44px;border:0;background:transparen
             <div class="job-top">
               <div class="job-number">${escapeHtml(job.job_number || "Job")}</div>
               <div>
-                <div class="job-pay-label">Driver Pay</div>
-                <div class="job-pay">${money(job.driver_pay)}</div>
+                <div class="job-pay-label">${job.contractor_funded===true?"Payment":"Driver Pay"}</div>
+                <div class="job-pay">${job.contractor_funded===true?"Paid by contractor":money(job.driver_pay)}</div>
               </div>
             </div>
 
