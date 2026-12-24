@@ -1734,6 +1734,7 @@ window.mgSupabaseClient = client;
     }
     function earnedJobs(rows, period) {
       return rows.filter(job=>{
+        if(job.contractor_funded===true)return false;
         const status=String(job.status||"").toLowerCase();
         const workflow=String(job.driver_workflow_status||"").toLowerCase();
         const completed=new Date(job.completed_at||"");
@@ -3096,7 +3097,7 @@ window.mgSupabaseClient = client;
               ${msCardBadge(job)}
             </div>
 
-            <div class="mobile-pay">${money(job.driver_pay)}</div>
+            <div class="mobile-pay">${job.contractor_funded===true?"Paid by contractor":money(job.driver_pay)}</div>
             <div class="compact-chevron">></div>
           </div>
 
@@ -3123,7 +3124,7 @@ window.mgSupabaseClient = client;
           <div class="compact-meta">
             <div>
               <div class="compact-speed">${escapeHtml(deliverySpeedOrTime(job))}</div>
-              <div class="compact-pay">${money(job.driver_pay)}</div>
+              <div class="compact-pay">${job.contractor_funded===true?"Paid by contractor":money(job.driver_pay)}</div>
             </div>
 
             ${countdown ? `
@@ -3431,7 +3432,7 @@ window.mgSupabaseClient = client;
       const summaryGrid = [
         renderSummaryItem("Service", serviceLevel),
         renderSummaryItem("Speed", speed),
-        renderSummaryItem("Driver Pay", money(job.driver_pay), true)
+        renderSummaryItem(job.contractor_funded===true?"Payment":"Driver Pay", job.contractor_funded===true?"Paid by contractor":money(job.driver_pay), true)
       ].filter(Boolean).join("");
 
       jobModalContent.innerHTML = `
@@ -3444,7 +3445,7 @@ window.mgSupabaseClient = client;
           ${isReturnRequired(job)
             ? '<div class="return-badge">Return Required</div>'
             : ""}
-          <div class="mg-detail-mobile-pay"><small>Driver Pay</small>${money(job.driver_pay)}</div>
+          <div class="mg-detail-mobile-pay"><small>${job.contractor_funded===true?"Payment":"Driver Pay"}</small>${job.contractor_funded===true?"Paid by contractor":money(job.driver_pay)}</div>
         </div>
 
         ${renderDriverShipment(job,info)}
