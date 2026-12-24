@@ -1542,6 +1542,9 @@ body.mg-driver-jobs #activeJobs .mobile-cta{width:100%}
 #jobModalContent .mg-shipment-row>strong{text-align:right;min-width:0;overflow-wrap:anywhere;font-weight:650}
 #jobModalContent .more-info-row{white-space:pre-wrap;overflow-wrap:anywhere}
 </style>
+<style>
+html body .mg-single-details .mg-driver-delivery-type{display:inline-flex!important;align-items:center;max-width:100%;padding:4px 8px;border:1px solid #345b7b;border-radius:7px;background:#142b39;color:#7dd3fc!important;-webkit-text-fill-color:currentColor!important;font:600 12px/1.4 system-ui,sans-serif;overflow-wrap:anywhere}
+</style>
 </head>
 
 <body class="mg-driver-workspace mg-driver-jobs">
@@ -3412,6 +3415,12 @@ window.mgSupabaseClient = client;
       return path;
     }
 
+    function deliveryTypeLabel(job) {
+      const type = String(job?.delivery_type || "").trim().toLowerCase();
+      if(type==="airport_pickup" || String(job?.special_instructions || "").includes("AIRPORT PICKUP — DISPATCH VERIFICATION REQUIRED")) return "Airport Pickup";
+      return ({business_to_business:"B2B",business_to_residential:"B2R",residential_to_business:"R2B",residential_to_residential:"R2R"})[type] || "Not specified";
+    }
+
     function renderJobDetailsModal(job) {
       const state = workflowState(job);
       jobModalContent.classList.add("mg-single-details");
@@ -3442,6 +3451,7 @@ window.mgSupabaseClient = client;
         <div class="modal-status-row">
           <div class="status ${statusBadgeClass(job)}">${escapeHtml(cardWorkflowLabel(job))}</div>
           <div class="category-badge">${escapeHtml(jobCategoryLabel(job))}</div>
+          <div class="mg-driver-delivery-type">Delivery type · ${escapeHtml(deliveryTypeLabel(job))}</div>
           ${isReturnRequired(job)
             ? '<div class="return-badge">Return Required</div>'
             : ""}
