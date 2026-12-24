@@ -532,6 +532,7 @@ body.mg-driver-pay>main>.notice{margin:12px 0 0;padding:0 8px;font-size:11px;lin
     }
     function earnedJobs(rows, period) {
       return rows.filter(job=>{
+        if(job.contractor_funded===true)return false;
         const status=String(job.status||"").toLowerCase();
         const workflow=String(job.driver_workflow_status||"").toLowerCase();
         const completed=new Date(job.completed_at||"");
