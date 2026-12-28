@@ -3602,35 +3602,8 @@ window.mgSupabaseClient = client;
         });
     }
 
-    let dashboardAvailability = null;
-    let dashboardJobsLoaded = false;
-    function updateDashboardAvailability() {
-      const el = document.getElementById("driverAvailability");
-      if (!el || !driver) return;
-      const status = String(dashboardAvailability?.status || dashboardAvailability?.availability_status || "").trim().toLowerCase();
-      let state = "unknown";
-      if (driver.active === false || ["inactive","offline","off_duty","disabled"].includes(status)) state = "offline";
-      else if (dashboardJobsLoaded && dashboardAvailability) state = activeJobsSorted().length ? "busy" : "available";
-      el.dataset.state = state;
-      el.textContent = {unknown:"Status unknown",offline:"Offline",busy:"Busy",available:"Available"}[state];
-    }
-    async function readDashboardAvailability() {
-      try {
-        const result = await client.from("drivers").select("status,availability_status").eq("id",driver.id).maybeSingle();
-        if (!result.error && result.data) dashboardAvailability = result.data;
-        else {
-          for (const field of ["availability_status","status"]) {
-            const fallback = await client.from("drivers").select(field).eq("id",driver.id).maybeSingle();
-            if (!fallback.error && fallback.data) {dashboardAvailability=fallback.data;break;}
-          }
-        }
-      } catch(error) { console.warn("Driver availability unavailable",error); }
-      updateDashboardAvailability();
-    }
     function renderJobs() {
       updateEarnings();
-      dashboardJobsLoaded = true;
-      updateDashboardAvailability();
 
       let active = [];
 
@@ -3727,7 +3700,6 @@ window.mgSupabaseClient = client;
       document.getElementById("welcomeText").textContent =
         name ? `${greeting}, ${name}` : greeting;
       document.getElementById("mobileGreeting").textContent = document.getElementById("welcomeText").textContent;
-      readDashboardAvailability();
 
       return true;
     }
